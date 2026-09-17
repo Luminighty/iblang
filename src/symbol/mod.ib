@@ -147,6 +147,16 @@ pub fn kind(symbol: UID): symbol::SymbolKind {
 	stdlib::assert(symbol != null, "symbol::kind symbol not found");
 	return symbol.kind;
 }
+pub fn is_object(symbol: UID): bool {
+	let kind = kind(symbol);
+	match kind {
+		symbol::SymbolKind::Union |
+		symbol::SymbolKind::Struct => return true;
+		symbol::SymbolKind::Enum |
+		symbol::SymbolKind::Global |
+		symbol::SymbolKind::Function => return false;
+	}
+}
 pub fn is_extern(symbol: UID): bool {
 	let symbol = table::get_symbol(&symbol_table, symbol);
 	stdlib::assert(symbol != null, "symbol::is_extern symbol not found");

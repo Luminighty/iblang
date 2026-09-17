@@ -36,8 +36,8 @@ pub fn typeident(context: *TypecheckContext, ty: *ty::TypeIdent): SizeAndAlign {
 
 pub fn symbol(context: *TypecheckContext, symbol: symbol::UID): SizeAndAlign {
 	stdlib::assert(!symbol::is_none(symbol), "type_size_align::symbol symbol was null");
+	// NOTE: If deep does not exist, we must have errored, so we return dummmy value
 	typecheck_symbol(context, symbol);
-	// TODO: What to do if deep does not exist yet
 	match symbol::kind(symbol) {
 		symbol::symbol::SymbolKind::Struct => return object(symbol::get_deep(symbol).object_def);
 		symbol::symbol::SymbolKind::Union => return object(symbol::get_deep(symbol).object_def);
@@ -74,18 +74,22 @@ pub fn atomic(atomic: ty::AtomicType): SizeAndAlign {
 fn global(context: *TypecheckContext, symbol: symbol::UID): SizeAndAlign {
 	if symbol::is_extern(symbol) {
 		let ext_global = symbol::get_deep(symbol).extern_global;
+		if ext_global == null { return new(1, 1); }
 		return typeident(context, ext_global.type);
 	}
 	let global = symbol::get_deep(symbol).global;
+	if global == null { return new(1, 1); }
 	return typeident(context, global.type);
 
 }
 
 fn _enum(def: *enums::EnumDef): SizeAndAlign {
+	if def == null { return new(1, 1); }
 	return new(def.size, def.align);
 }
 
 fn object(def: *obj_def::ObjectDef): SizeAndAlign {
+	if def == null { return new(1, 1); }
 	return new(def.size, def.align);
 }
 

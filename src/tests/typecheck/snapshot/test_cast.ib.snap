@@ -8,52 +8,34 @@ FN test_explicit_number
       I64(10)
     VAR_DECL LET n8@2
       TYPE: i8
-      CAST Method: Truncate
-        I64(20)
-        CAST_INTO i8
+      I8(20)
     VAR_DECL LET n16@3
       TYPE: i16
-      CAST Method: Truncate
-        I64(20)
-        CAST_INTO i16
+      I16(20)
     VAR_DECL LET n32@4
       TYPE: i32
-      CAST Method: Truncate
-        I64(20)
-        CAST_INTO i32
+      I32(20)
     VAR_DECL LET n64@5
       TYPE: i64
       I64(20)
     VAR_DECL LET n128@6
       TYPE: i128
-      CAST Method: Extend
-        I64(20)
-        CAST_INTO i128
+      I128(20)
     VAR_DECL LET un8@7
       TYPE: u8
-      CAST Method: Truncate
-        I64(20)
-        CAST_INTO u8
+      U8(20)
     VAR_DECL LET un16@8
       TYPE: u16
-      CAST Method: Truncate
-        I64(20)
-        CAST_INTO u16
+      U16(20)
     VAR_DECL LET un32@9
       TYPE: u32
-      CAST Method: Truncate
-        I64(20)
-        CAST_INTO u32
+      U32(20)
     VAR_DECL LET un64@10
       TYPE: u64
-      CAST Method: Keep
-        I64(20)
-        CAST_INTO u64
+      U64(20)
     VAR_DECL LET un128@11
       TYPE: u128
-      CAST Method: Extend
-        I64(20)
-        CAST_INTO u128
+      U128(20)
     BLOCK
       CAST Method: Keep
         VAR@1 [ident=n,ty=i64]
@@ -93,9 +75,7 @@ FN test_explicit_float
       F64(64.640000)
     VAR_DECL LET n32@2
       TYPE: f32
-      CAST Method: Truncate
-        F64(32.320000)
-        CAST_INTO f32
+      F32(32.320000)
     VAR_DECL LET n64@3
       TYPE: f64
       F64(64.640000)
@@ -156,35 +136,33 @@ FN test_implicit_int
       I64(64)
     VAR_DECL LET x@2
       TYPE: i8
-      CAST Method: Truncate
-        I64(10)
-        CAST_INTO i8
+      I8(10)
     VAR_DECL LET x@3
       TYPE: u8
-      CAST Method: Truncate
-        I64(10)
-        CAST_INTO u8
+      U8(10)
     VAR_DECL LET x@4
       TYPE: u8
       CAST Method: Truncate
         ADD
           VAR@1 [ident=n,ty=i64]
-          I64(12)
+          CAST Method: Extend
+            U8(12)
+            CAST_INTO i64
         CAST_INTO u8
     VAR_DECL LET x@5
       TYPE: i128
-      CAST Method: Extend
-        ADD
+      ADD
+        CAST Method: Extend
           VAR@1 [ident=n,ty=i64]
-          I64(12)
-        CAST_INTO i128
+          CAST_INTO i128
+        I128(12)
     VAR_DECL LET x@6
       TYPE: u128
-      CAST Method: Extend
-        ADD
+      ADD
+        CAST Method: Extend
           VAR@1 [ident=n,ty=i64]
-          I64(12)
-        CAST_INTO u128
+          CAST_INTO u128
+        U128(12)
 
 FN test_implicit_float
   return: void
@@ -194,9 +172,7 @@ FN test_implicit_float
       F64(64.640000)
     VAR_DECL LET n32@2
       TYPE: f32
-      CAST Method: Truncate
-        F64(32.320000)
-        CAST_INTO f32
+      F32(32.320000)
     VAR_DECL LET n64@3
       TYPE: f64
       F64(64.640000)

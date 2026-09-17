@@ -1,0 +1,139 @@
+Type Error: ObjectExpected
+    ---> src/tests/typecheck/test_autoderef.ib:47:2
+    |
+ 47 | 	vrr.x = 3; // Error
+    | 	^^^
+
+# MODULE: src/tests/typecheck/test_autoderef.ib
+
+STRUCT : Vec2 SYMBOL@4[name=Vec2,module=0] [SIZE=16,ALIGN=8]
+  .0	x	: i64
+  .8	y	: i64
+
+STRUCT : Player SYMBOL@5[name=Player,module=0] [SIZE=16,ALIGN=8]
+  .0	message	: PTR(SYMBOL@6[name=Message,module=0])
+  .8	positions	: PTR(PTR(SYMBOL@4[name=Vec2,module=0]))
+
+
+UNION : Message SYMBOL@6[name=Message,module=0] [SIZE=8,ALIGN=8]
+  .0	pos	: PTR(SYMBOL@4[name=Vec2,module=0])
+  .0	name	: PTR(u8)
+  .0	ping	: i64
+
+
+FN test_deref
+  return: void
+  BLOCK
+    VAR_DECL LET v@1
+      TYPE: SYMBOL@4[name=Vec2,module=0]
+      STRUCT_INIT SYMBOL@4[name=Vec2,module=0]
+        x
+          I64(12)
+        y
+          I64(5)
+    VAR_DECL LET vr@2
+      TYPE: PTR(SYMBOL@4[name=Vec2,module=0])
+      REF
+        VAR@1 [ident=v,ty=SYMBOL@4[name=Vec2,module=0]]
+    GT
+      STRUCT_FIELD_LOOKUP
+        VAR@1 [ident=v,ty=SYMBOL@4[name=Vec2,module=0]]
+        [FIELD] x
+      I64(12)
+    GT
+      STRUCT_FIELD_LOOKUP
+        DEREF
+          VAR@2 [ident=vr,ty=PTR(SYMBOL@4[name=Vec2,module=0])]
+        [FIELD] x
+      I64(12)
+    GT
+      STRUCT_FIELD_LOOKUP
+        DEREF
+          VAR@2 [ident=vr,ty=PTR(SYMBOL@4[name=Vec2,module=0])]
+        [FIELD] x
+      I64(12)
+    VAR_DECL LET u@3
+      TYPE: SYMBOL@6[name=Message,module=0]
+      UNION_INIT SYMBOL@6[name=Message,module=0]
+        name
+          STR("John")
+    VAR_DECL LET ur@4
+      TYPE: PTR(SYMBOL@6[name=Message,module=0])
+      REF
+        VAR@3 [ident=u,ty=SYMBOL@6[name=Message,module=0]]
+    GT
+      STRUCT_FIELD_LOOKUP
+        DEREF
+          UNION_FIELD_LOOKUP
+            VAR@3 [ident=u,ty=SYMBOL@6[name=Message,module=0]]
+            [FIELD] pos
+        [FIELD] x
+      I64(12)
+    GT
+      UNION_FIELD_LOOKUP
+        DEREF
+          VAR@4 [ident=ur,ty=PTR(SYMBOL@6[name=Message,module=0])]
+        [FIELD] ping
+      I64(12)
+    GT
+      STRUCT_FIELD_LOOKUP
+        DEREF
+          UNION_FIELD_LOOKUP
+            DEREF
+              VAR@4 [ident=ur,ty=PTR(SYMBOL@6[name=Message,module=0])]
+            [FIELD] pos
+        [FIELD] x
+      I64(12)
+
+FN test_multi_level
+  return: void
+  BLOCK
+    VAR_DECL LET p@1
+      TYPE: SYMBOL@5[name=Player,module=0]
+      STRUCT_INIT SYMBOL@5[name=Player,module=0]
+        [ZERO_INIT]
+    ASSIGN
+      STRUCT_FIELD_LOOKUP
+        DEREF
+          UNION_FIELD_LOOKUP
+            DEREF
+              STRUCT_FIELD_LOOKUP
+                VAR@1 [ident=p,ty=SYMBOL@5[name=Player,module=0]]
+                [FIELD] message
+            [FIELD] pos
+        [FIELD] x
+      I64(20)
+    ASSIGN
+      STRUCT_FIELD_LOOKUP
+        DEREF
+          INDEX
+              STRUCT_FIELD_LOOKUP
+                VAR@1 [ident=p,ty=SYMBOL@5[name=Player,module=0]]
+                [FIELD] positions
+            [IDX]
+              I64(1)
+        [FIELD] x
+      I64(5)
+
+FN test_error
+  return: void
+  BLOCK
+    VAR_DECL LET v@1
+      TYPE: SYMBOL@4[name=Vec2,module=0]
+      STRUCT_INIT SYMBOL@4[name=Vec2,module=0]
+        x
+          I64(12)
+        y
+          I64(5)
+    VAR_DECL LET vr@2
+      TYPE: PTR(SYMBOL@4[name=Vec2,module=0])
+      REF
+        VAR@1 [ident=v,ty=SYMBOL@4[name=Vec2,module=0]]
+    VAR_DECL LET vrr@3
+      TYPE: PTR(PTR(SYMBOL@4[name=Vec2,module=0]))
+      REF
+        VAR@2 [ident=vr,ty=PTR(SYMBOL@4[name=Vec2,module=0])]
+    ERROR
+
+
+

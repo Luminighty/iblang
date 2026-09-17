@@ -1,7 +1,6 @@
 const stdlib = import "@stdlib"
 
 
-// TODO: Is this platform independent?
 struct timespec { sec: i64, nano: i64 }
 
 fn gt(lhs: *timespec, rhs: *timespec): bool {

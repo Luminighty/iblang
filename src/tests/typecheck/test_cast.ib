@@ -6,10 +6,10 @@ fn test_explicit_number() {
 	let n64:  i64 = 20;
 	let n128: i128 = 20;
 
-	let un8:   u8 = 20;
-	let un16:  u16 = 20;
-	let un32:  u32 = 20;
-	let un64:  u64 = 20;
+	let un8:   u8 =   20;
+	let un16:  u16 =  20;
+	let un32:  u32 =  20;
+	let un64:  u64 =  20;
 	let un128: u128 = 20;
 
 	{

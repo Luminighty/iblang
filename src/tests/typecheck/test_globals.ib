@@ -1,0 +1,31 @@
+struct Vec2 {
+	x: int,
+	y: int,
+}
+
+
+struct Player {
+	pos: Vec2,
+	name: str,
+	status: Status,
+}
+
+enum Status {
+	Idle,
+	Move,
+	Mine,
+	Chop
+}
+
+let player = Player {};
+let other = Player {
+	pos: Vec2 {},
+	name: "Neon",
+	status: Status::Idle,
+};
+
+
+const pos: Vec2 = Vec2 { x: 1, y: 10 };
+const DEFAULT_STATUS: Status = Status::Idle;
+
+

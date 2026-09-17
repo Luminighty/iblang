@@ -33,7 +33,6 @@ pub enum BinaryOp {
 }
 
 
-// TODO: Add &= |= ^= >>= <<=
 pub enum AssignOp {
 	None, Add, Sub, Mul, Div, Rem,
 	BitAnd, BitOr, BitXor,

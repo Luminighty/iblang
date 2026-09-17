@@ -178,22 +178,18 @@ pub fn finish_typechecking(context: *TypecheckContext, symbol: symbol::UID) {
 	stdlib::assert(symbol::eq(*elem, symbol), "Did not finish typechecking the actual symbol");
 }
 
-// TODO: Probably I could just lock uid in as an index, and I wouldn't have to worry about this
+
 pub fn find_ast_module(context: *TypecheckContext, uid: int): *ast_mod::Module {
-	for let i = 0; i < context.ast_modules.count; i+=1 {
-		let module: *ast_mod::Module = vec::get(context.ast_modules, i);
-		if module.uid == uid { return module; }
-	}
-	return null;
+	let module: *ast_mod::Module = vec::get(context.ast_modules, uid);
+	stdlib::assert(module.uid == uid, "module_uid did not match index!");
+	return module;
 }
 
 
 pub fn find_module(context: *TypecheckContext, uid: int): *module::Module {
-	for let i = 0; i < context.modules.count; i+=1 {
-		let module: *module::Module = vec::get(context.modules, i);
-		if module.uid == uid { return module; }
-	}
-	return null;
+	let module: *module::Module = vec::get(context.modules, uid);
+	stdlib::assert(module.uid == uid, "module_uid did not match index!");
+	return module;
 }
 
 

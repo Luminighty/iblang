@@ -279,18 +279,19 @@ pub fn try_cast_atomic(from: ty::AtomicType, into: ty::AtomicType, is_explicit: 
 	let from_bits = atomic_bits(from);
 	let into_bits = atomic_bits(into);
 	
-	if is_sint(from) && is_uint(into) && !is_explicit {
-		*res_ok = false;
-		return CAST_INVALID;
-	}
+	// if is_sint(from) && is_uint(into) && !is_explicit {
+	// 	*res_ok = false;
+	// 	return CAST_INVALID;
+	// }
 
 	// They are either both floats or both ints, so we can just extend/trunc
 	if from_bits < into_bits {
 		return CastMethod::Extend;
 	} else if from_bits > into_bits {
-		if is_explicit { return CastMethod::Truncate; }
-		*res_ok = false;
-		return CAST_INVALID;
+		return CastMethod::Truncate;
+		// if is_explicit { return CastMethod::Truncate; }
+		// *res_ok = false;
+		// return CAST_INVALID;
 	} else {
 		// NOTE: i32 -> u32 needs to be explicit
 		let has_uint = is_uint(from) || is_uint(into);

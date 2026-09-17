@@ -89,7 +89,6 @@ pub fn enumvalue(context: *node::FunctionContext, data: *expr::EnumValue) {
 
 
 pub fn call(context: *node::FunctionContext, data: *expr::Call) {
-	// TODO: Should I wrap it in parens
 	node::codegen(context, data.callee);
 	sb::append_char(&context.parent.sb, '(');
 	for let i = 0; i < data.arg_count; i+=1 {

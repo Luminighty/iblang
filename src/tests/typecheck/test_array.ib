@@ -1,0 +1,35 @@
+fn common() {
+	let arr = [1, 2, 3, 4, 5, 6];
+	let x = arr[1];
+	arr[1] = 10;
+
+	let s = "Hello World";
+}
+
+fn set(arr: *int, idx: int, val: int) {
+	arr[idx] = val;
+}
+
+fn arr_decay() {
+	let arr = [1, 2, 3, 4, 5, 6];
+	set(arr, 3, 10);
+}
+
+
+fn test(val: int) {}
+fn multi_dimensional() {
+	let arr = [[1, 2], [3, 4], [5, 6]];
+	arr[0][1] = 10;
+	arr[1][0] = 20;
+	test(arr[2][0]);
+}
+
+
+fn typeidents() {
+	let arr: int[6] = [1, 2, 3, 4, 5, 6];
+	let msg: char[5] = "Hello";
+
+	let arr: int[3][2] = [[1, 2], [3, 4], [5, 6]];
+}
+
+

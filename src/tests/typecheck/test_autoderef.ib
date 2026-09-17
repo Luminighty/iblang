@@ -1,0 +1,48 @@
+struct Vec2 {
+	x: int,
+	y: int,
+}
+
+union Message {
+	pos: *Vec2,
+	name: str,
+	ping: int,
+}
+
+
+fn test_deref() {
+	let v = Vec2 { x: 12, y: 5 };
+	let vr = &v;
+
+	v.x > 12;
+	vr.x > 12;
+	(*vr).x > 12;
+
+	let u = Message { name: "John" };
+	let ur = &u;
+
+	u.pos.x > 12;
+	ur.ping > 12;
+	(*ur).pos.x > 12;
+}
+
+
+
+struct Player {
+	message: *Message,
+	positions: **Vec2,
+}
+
+fn test_multi_level() {
+	let p = Player {};
+	p.message.pos.x = 20;
+	p.positions[1].x = 5;
+}
+
+
+fn test_error() {
+	let v = Vec2 { x: 12, y: 5 };
+	let vr = &v;
+	let vrr = &vr;
+	vrr.x = 3; // Error
+}

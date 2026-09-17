@@ -9,6 +9,7 @@ import "./mod.ib"
 const node = import "./node.ib"
 const ty = import "./typeident.ib"
 const function = import "./function.ib"
+const err = import "./error.ib"
 
 
 pub struct Literal {
@@ -45,8 +46,10 @@ pub fn typecheck(
 	data: ast_expr::Literal,
 	span: int,
 ): int {
-	let type = into_typeident(context.parent, data);
-	let literal = from_ast_literal(data);
+	let found_kind = true;
+	let expected_kind = typeident_into_literal_kind(context.target_ty, &found_kind);
+	let literal = from_ast_literal(data, expected_kind, found_kind);
+	let type = into_typeident(context, literal, span);
 	return node::push(
 		context.nodes,
 		node::NodeKind::Literal,
@@ -54,19 +57,51 @@ pub fn typecheck(
 	);
 }
 
-fn from_ast_literal(data: ast_expr::Literal): Literal {
+
+fn typeident_into_literal_kind(target_ty: *ty::TypeIdent, found: *bool): LiteralKind {
+	if target_ty == null {
+		*found = false;
+		return LiteralKind::Null;
+	}
+	*found = true;
+	if target_ty.kind != ty::TypeKind::Atomic { *found = false; return LiteralKind::Null; }
+	match target_ty.data.atomic {
+		ty::AtomicType::Bool => return LiteralKind::Bool;
+		ty::AtomicType::U8  =>  return LiteralKind::U8;
+		ty::AtomicType::I8  =>  return LiteralKind::I8;
+		ty::AtomicType::U16  => return LiteralKind::U16;
+		ty::AtomicType::U32  => return LiteralKind::U32;
+		ty::AtomicType::U64  => return LiteralKind::U64;
+		ty::AtomicType::U128 => return LiteralKind::U128;
+		ty::AtomicType::I16  => return LiteralKind::I16;
+		ty::AtomicType::I32  => return LiteralKind::I32;
+		ty::AtomicType::I64  => return LiteralKind::I64;
+		ty::AtomicType::I128 => return LiteralKind::I128;
+		ty::AtomicType::F32  => return LiteralKind::F32;
+		ty::AtomicType::F64 =>  return LiteralKind::F64;
+	}
+}
+
+// TODO: Validate bounds
+fn from_ast_literal(data: ast_expr::Literal, target_kind: LiteralKind, found_kind: bool): Literal {
 	match data.kind {
 		ast_expr::LiteralKind::Number => {
+			let kind = LiteralKind::I64;
+			if is_int(target_kind) && found_kind { kind = target_kind; }
 			let value = LiteralValue { number: data.value.number };
-			return Literal { value, kind: LiteralKind::I64 };
-		}
-		ast_expr::LiteralKind::Float => {
-			let value = LiteralValue { flt: data.value.flt };
-			return Literal { value, kind: LiteralKind::F64 };
+			return Literal { value, kind };
 		}
 		ast_expr::LiteralKind::Char => {
+			let kind = LiteralKind::U8;
+			if is_int(target_kind) && found_kind { kind = target_kind; }
 			let value = LiteralValue { chr: data.value.chr };
-			return Literal { value, kind: LiteralKind::U8 };
+			return Literal { value, kind };
+		}
+		ast_expr::LiteralKind::Float => {
+			let kind = LiteralKind::F64;
+			if is_float(target_kind) && found_kind { kind = target_kind; }
+			let value = LiteralValue { flt: data.value.flt };
+			return Literal { value, kind };
 		}
 		ast_expr::LiteralKind::Bool => {
 			let value = LiteralValue { boolean: data.value.boolean };
@@ -82,6 +117,34 @@ fn from_ast_literal(data: ast_expr::Literal): Literal {
 		}
 	}
 }
+
+fn is_float(kind: LiteralKind): bool {
+	match kind {
+		LiteralKind::F32 |
+		LiteralKind::F64 => return true;
+		_ => {}
+	}
+	return false;
+}
+
+
+fn is_int(kind: LiteralKind): bool {
+	match kind {
+		LiteralKind::U8  |
+		LiteralKind::U16 |
+		LiteralKind::U32 |
+		LiteralKind::U64 |
+		LiteralKind::U128|
+		LiteralKind::I8  |
+		LiteralKind::I16 |
+		LiteralKind::I32 |
+		LiteralKind::I64 |
+		LiteralKind::I128 => return true;
+		_ => {}
+	}
+	return false;
+}
+
 
 pub fn from_int(number: int): Literal {
 	let value = LiteralValue { number };
@@ -112,23 +175,40 @@ pub fn into_int(literal: Literal, is_ok: *bool): int {
 	return 0;
 }
 
-fn into_typeident(context: *TypecheckContext, data: ast_expr::Literal): *ty::TypeIdent {
+fn into_typeident(context: *function::FunctionContext, data: Literal, span: int): *ty::TypeIdent {
 	match data.kind {
-		ast_expr::LiteralKind::Number =>
-			return ty::atomic(&context.typeidents, ty::AtomicType::I64);
-		ast_expr::LiteralKind::Float =>
-			return ty::atomic(&context.typeidents, ty::AtomicType::F64);
-		ast_expr::LiteralKind::Char =>
-			return ty::atomic(&context.typeidents, ty::AtomicType::U8);
-		ast_expr::LiteralKind::Bool =>
-			return ty::atomic(&context.typeidents, ty::AtomicType::Bool);
-		ast_expr::LiteralKind::Null =>
-			return ty::pointer(&context.typeidents, null);
-		ast_expr::LiteralKind::String => 
+		LiteralKind::Bool => return ty::atomic(&context.parent.typeidents, ty::AtomicType::Bool);
+		LiteralKind::U8   => return ty::atomic(&context.parent.typeidents, ty::AtomicType::U8);
+		LiteralKind::U16  => return ty::atomic(&context.parent.typeidents, ty::AtomicType::U16);
+		LiteralKind::U32  => return ty::atomic(&context.parent.typeidents, ty::AtomicType::U32);
+		LiteralKind::U64  => return ty::atomic(&context.parent.typeidents, ty::AtomicType::U64);
+		LiteralKind::U128 => return ty::atomic(&context.parent.typeidents, ty::AtomicType::U128);
+		LiteralKind::I8   => return ty::atomic(&context.parent.typeidents, ty::AtomicType::I8);
+		LiteralKind::I16  => return ty::atomic(&context.parent.typeidents, ty::AtomicType::I16);
+		LiteralKind::I32  => return ty::atomic(&context.parent.typeidents, ty::AtomicType::I32);
+		LiteralKind::I64  => return ty::atomic(&context.parent.typeidents, ty::AtomicType::I64);
+		LiteralKind::I128 => return ty::atomic(&context.parent.typeidents, ty::AtomicType::I128);
+		LiteralKind::F32  => return ty::atomic(&context.parent.typeidents, ty::AtomicType::F32);
+		LiteralKind::F64  => return ty::atomic(&context.parent.typeidents, ty::AtomicType::F64);
+		LiteralKind::Null =>return ty::pointer(&context.parent.typeidents, null);
+		LiteralKind::String => {
+			if context.target_ty != null {
+				if context.target_ty.kind == ty::TypeKind::Array {
+					let array = context.target_ty.data.array;
+					if array.dimension_length != 1 {
+						err::error(context.parent, err::ErrorKind::StringTargetWasMultiDimensional, span);
+					} else if array.dimensions[0] != stdlib::strlen(data.value.string) {
+						err::string_target_arr_length_mismatched(context.parent, array.dimensions[0], stdlib::strlen(data.value.string), span);
+					} else {
+						return context.target_ty;
+					}
+				}
+			}
 			return ty::pointer(
-				&context.typeidents, 
-				ty::atomic(&context.typeidents, ty::AtomicType::U8)
+				&context.parent.typeidents,
+				ty::atomic(&context.parent.typeidents, ty::AtomicType::U8)
 			);
+		}
 	}
 }
 

@@ -1,0 +1,156 @@
+Type Error: ArrTargetLength Mismatched expected length was 10 but got 6
+   ---> src/tests/typecheck/test_error_array.ib:2:11
+   |
+ 2 | 	let arr: int[10] = [1, 2, 3, 4, 5, 6];
+   | 	         ^^^^^^^
+
+Type Error: VarDeclTypeMismatch
+   ---> src/tests/typecheck/test_error_array.ib:2:11
+   |
+ 2 | 	let arr: int[10] = [1, 2, 3, 4, 5, 6];
+   | 	         ^^^^^^^
+
+Type Error: StringTargetArrLengthNotEqual expected length was 3 but got 11
+   ---> src/tests/typecheck/test_error_array.ib:3:19
+   |
+ 3 | 	let s: char[3] = "Hello World";
+   | 	                 ^^^^^^^^^^^^^
+
+Type Error: VarDeclTypeMismatch
+   ---> src/tests/typecheck/test_error_array.ib:3:9
+   |
+ 3 | 	let s: char[3] = "Hello World";
+   | 	       ^^^^^^^
+
+Type Error: ArrTargetLength Mismatched expected length was 32 but got 1
+   ---> src/tests/typecheck/test_error_array.ib:9:14
+   |
+ 9 | 	let floaty: int[32.01] = [1];
+   | 	            ^^^^^^^^^^
+
+Type Error: VarDeclTypeMismatch
+   ---> src/tests/typecheck/test_error_array.ib:9:14
+   |
+ 9 | 	let floaty: int[32.01] = [1];
+   | 	            ^^^^^^^^^^
+
+Type Error: VariableNotFound
+    ---> src/tests/typecheck/test_error_array.ib:10:18
+    |
+ 10 | 	let valued: int[value] = [1];
+    | 	                ^^^^^
+
+Type Error: IndexWasNotInteger
+    ---> src/tests/typecheck/test_error_array.ib:13:6
+    |
+ 13 | 	arr[32.02];
+    | 	    ^^^^^
+
+Type Error: IndexWasNotInteger
+    ---> src/tests/typecheck/test_error_array.ib:14:6
+    |
+ 14 | 	arr["test"];
+    | 	    ^^^^^^
+
+Type Error: IndexAnyPtr
+    ---> src/tests/typecheck/test_error_array.ib:21:2
+    |
+ 21 | 	value[10];
+    | 	^^^^^
+
+Type Error: ExprCannotBeIndexed
+    ---> src/tests/typecheck/test_error_array.ib:23:2
+    |
+ 23 | 	other[10];
+    | 	^^^^^
+
+Type Error: ArrayWasEmptyWithoutTargetType
+    ---> src/tests/typecheck/test_error_array.ib:28:12
+    |
+ 28 | 	let arr = [];
+    | 	          ^^
+
+# MODULE: src/tests/typecheck/test_error_array.ib
+
+FN mismatch
+  return: void
+  BLOCK
+    VAR_DECL LET arr@1
+      TYPE: ARR(i64[10])
+      CAST Method: Keep
+        ARRAY
+          I64(1)
+          I64(2)
+          I64(3)
+          I64(4)
+          I64(5)
+          I64(6)
+        CAST_INTO ARR(i64[10])
+    VAR_DECL LET s@2
+      TYPE: ARR(u8[3])
+      CAST Method: Keep
+        STR("Hello World")
+        CAST_INTO ARR(u8[3])
+
+FN length
+  return: void
+  BLOCK
+    VAR_DECL LET value@1
+      TYPE: i64
+      I64(21)
+    VAR_DECL LET floaty@2
+      TYPE: ARR(i64[32])
+      CAST Method: Keep
+        ARRAY
+          I64(1)
+        CAST_INTO ARR(i64[32])
+    VAR_DECL LET valued@3
+      TYPE: ARR(i64[1])
+      ARRAY
+        I64(1)
+    VAR_DECL LET arr@4
+      TYPE: ARR(i64[3])
+      ARRAY
+        I64(1)
+        I64(2)
+        I64(3)
+    INDEX
+        VAR@4 [ident=arr,ty=ARR(i64[3])]
+      [IDX]
+        F64(32.020000)
+    INDEX
+        VAR@4 [ident=arr,ty=ARR(i64[3])]
+      [IDX]
+        STR("test")
+    INDEX
+        VAR@4 [ident=arr,ty=ARR(i64[3])]
+      [IDX]
+        VAR@1 [ident=value,ty=i64]
+
+FN ptr
+  return: void
+  BLOCK
+    VAR_DECL LET value@1
+      TYPE: ANYPTR
+      NULL
+    INDEX
+        VAR@1 [ident=value,ty=ANYPTR]
+      [IDX]
+        I64(10)
+    VAR_DECL LET other@2
+      TYPE: i64
+      I64(10)
+    INDEX
+        VAR@2 [ident=other,ty=i64]
+      [IDX]
+        I64(10)
+
+FN unknown_ty
+  return: void
+  BLOCK
+    VAR_DECL LET arr@1
+      TYPE: !UNKNOWN!
+      ERROR
+
+
+

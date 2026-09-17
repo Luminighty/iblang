@@ -22,17 +22,17 @@ Type Error: UndefinedObjectField
  24 | 	let unknow_field = Vec2 { x, y: 5, foo };
     | 	                                   ^^^
 
-Type Error: Missing field: y
-    ---> src/tests/typecheck/test_error_objects.ib:25:33
-    |
- 25 | 	let missing_and_unknow_field = Vec2 { x, bar: foo };
-    | 	                               ^^^^
-
 Type Error: UndefinedObjectField
     ---> src/tests/typecheck/test_error_objects.ib:25:43
     |
  25 | 	let missing_and_unknow_field = Vec2 { x, bar: foo };
     | 	                                         ^^^
+
+Type Error: Missing field: y
+    ---> src/tests/typecheck/test_error_objects.ib:25:33
+    |
+ 25 | 	let missing_and_unknow_field = Vec2 { x, bar: foo };
+    | 	                               ^^^^
 
 Type Error: ObjectInitFieldTypeMismatch
     ---> src/tests/typecheck/test_error_objects.ib:28:17
@@ -70,17 +70,35 @@ Type Error: UndefinedObjectField
  44 | 	let unknown_field = Message { bar: 123 };
     | 	                              ^^^
 
+Type Error: UndefinedObjectField
+    ---> src/tests/typecheck/test_error_objects.ib:45:52
+    |
+ 45 | 	let multiple_unknown_field = Message { ping: 500, foo };
+    | 	                                                  ^^^
+
 Type Error: UnionInitOnlyOneFieldAllowed
     ---> src/tests/typecheck/test_error_objects.ib:45:31
     |
  45 | 	let multiple_unknown_field = Message { ping: 500, foo };
     | 	                             ^^^^^^^
 
+Type Error: UndefinedObjectField
+    ---> src/tests/typecheck/test_error_objects.ib:46:52
+    |
+ 46 | 	let multiple_unknown_field = Message { ping: 123, bar: 123 };
+    | 	                                                  ^^^
+
 Type Error: UnionInitOnlyOneFieldAllowed
     ---> src/tests/typecheck/test_error_objects.ib:46:31
     |
  46 | 	let multiple_unknown_field = Message { ping: 123, bar: 123 };
     | 	                             ^^^^^^^
+
+Type Error: UnknownSymbolForObjectInit
+    ---> src/tests/typecheck/test_error_objects.ib:52:10
+    |
+ 52 | 	let v = Foo { x, bar: foo };
+    | 	        ^^^
 
 Type Error: SymbolCannotBeConstructed
     ---> src/tests/typecheck/test_error_objects.ib:52:10
@@ -165,8 +183,7 @@ FN structs
           CAST Method: IntToFloat
             I64(5)
             CAST_INTO f32
-        foo
-          VAR@1 [ident=foo,ty=i64]
+        
     VAR_DECL LET missing_and_unknow_field@6
       TYPE: SYMBOL@5[name=Vec2,module=0]
       STRUCT_INIT SYMBOL@5[name=Vec2,module=0]
@@ -174,8 +191,7 @@ FN structs
           CAST Method: IntToFloat
             VAR@2 [ident=x,ty=i64]
             CAST_INTO f32
-        bar
-          VAR@1 [ident=foo,ty=i64]
+        
     VAR_DECL LET x@7
       TYPE: bool
       TRUE
@@ -211,13 +227,9 @@ FN unions
         pos
           STRUCT_INIT SYMBOL@5[name=Vec2,module=0]
             x
-              CAST Method: Truncate
-                F64(12.000000)
-                CAST_INTO f32
+              F32(12.000000)
             y
-              CAST Method: Truncate
-                F64(20.000000)
-                CAST_INTO f32
+              F32(20.000000)
     VAR_DECL LET m@2
       TYPE: SYMBOL@9[name=Message,module=0]
       UNION_INIT SYMBOL@9[name=Message,module=0]
@@ -231,13 +243,9 @@ FN unions
       TYPE: SYMBOL@5[name=Vec2,module=0]
       STRUCT_INIT SYMBOL@5[name=Vec2,module=0]
         x
-          CAST Method: Truncate
-            F64(12.000000)
-            CAST_INTO f32
+          F32(12.000000)
         y
-          CAST Method: Truncate
-            F64(20.000000)
-            CAST_INTO f32
+          F32(20.000000)
     VAR_DECL LET ping@5
       TYPE: i64
       I64(123)
@@ -261,27 +269,23 @@ FN unions
     VAR_DECL LET unknown_field@9
       TYPE: SYMBOL@9[name=Message,module=0]
       UNION_INIT SYMBOL@9[name=Message,module=0]
-        foo
-          VAR@8 [ident=foo,ty=i64]
+        
     VAR_DECL LET unknown_field@10
       TYPE: SYMBOL@9[name=Message,module=0]
       UNION_INIT SYMBOL@9[name=Message,module=0]
-        bar
-          I64(123)
+        
     VAR_DECL LET multiple_unknown_field@11
       TYPE: SYMBOL@9[name=Message,module=0]
       UNION_INIT SYMBOL@9[name=Message,module=0]
         ping
           I64(500)
-        foo
-          VAR@8 [ident=foo,ty=i64]
+        
     VAR_DECL LET multiple_unknown_field@12
       TYPE: SYMBOL@9[name=Message,module=0]
       UNION_INIT SYMBOL@9[name=Message,module=0]
         ping
           I64(123)
-        bar
-          I64(123)
+        
 
 FN neither
   return: void

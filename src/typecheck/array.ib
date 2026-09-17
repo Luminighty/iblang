@@ -1,6 +1,7 @@
 const stdlib = import "@stdlib"
 const utils = import "../utils/mod.ib"
 const sb = import "../utils/stringbuilder.ib"
+const workstack = import "../utils/workstack.ib"
 
 import "./mod.ib"
 import "./function.ib"
@@ -38,31 +39,55 @@ pub fn typecheck(
 			sizeof(int) * data.elem_count
 		),
 	};
+	let prev_target_ty = context.target_ty;
+	if context.target_ty != null {
+		context.target_ty = elem_typeident(
+			context, context.target_ty, data.elem_count, context.target_ty_span
+		);
+	}
 	for let i = 0; i < data.elem_count; i+=1 {
 		let res = node::typecheck(context, data.elems[i]);
 		array.elems[i] = res.node;
 	}
 	let shared = find_array_type(context, array.elems, array.count, span);
+	context.target_ty = prev_target_ty;
+	// ty::print(context.nodes, shared);
 
 	if shared != null {
 	for let i = 0; i < data.elem_count; i+=1 {
 		let is_ok = true;
+		// let node_data = node::get(context.nodes, array.elems[i]);
+		// ty::print(context.nodes, node_data.ty);
 		array.elems[i] = cast::implicit(
 			context, array.elems[i], 
 			shared, &is_ok
 		);
-		// TODO: Think about whenever I need to report anything here
-		//      Shared only be defined if all of the values can be casted implicitly
+		stdlib::assert(is_ok, "array typecheck cast implicit failed but found shared type");
 	}}
+
+	if shared == null { return node::ERROR; }
 
 	// TODO: Figure out the dimensions and len
 	//        Probably will have to merge the array types into one
 	let dimensions = &array.count;
 	let dim_len = 1;
+	let is_inner_array = shared.kind == ty::TypeKind::Array;
+	if is_inner_array {
+		dim_len = shared.data.array.dimension_length + 1;
+		dimensions = workstack::push(&context.workstack, sizeof(int) * dim_len);
+		dimensions[0] = array.count;
+		for let i = 0; i < shared.data.array.dimension_length; i+=1 {
+			dimensions[i+1] = shared.data.array.dimensions[i];
+		}
+		shared = shared.data.array.parent;
+	}
 	let type = ty::into_array(
 		&context.parent.typeidents,
 		shared, dimensions, dim_len
 	);
+	if is_inner_array {
+		workstack::pop(&context.workstack, sizeof(int) * dim_len);
+	}
 	return node::push(
 		context.nodes, node::NodeKind::Array,
 		type, node::NodeData { array }, span,
@@ -90,28 +115,8 @@ pub fn typecheck_index(
 	let array_data = node::get(context.nodes, array);
 	if array_data.ty == null { return node::ERROR; }
 	
-	let elem_ty: *ty::TypeIdent = null;
-	match array_data.ty.kind {
-		ty::TypeKind::Array => elem_ty = array_data.ty.data.array.parent,
-		ty::TypeKind::Pointer => {
-			if array_data.ty.data.pointer == null {
-				err::error(
-					context.parent,
-					err::ErrorKind::IndexAnyPtr,
-					array_data.span
-				);
-			} else {
-				elem_ty = array_data.ty.data.pointer;
-			}
-		}
-		_ => {
-			err::error(
-				context.parent,
-				err::ErrorKind::ExprCannotBeIndexed,
-				array_data.span
-			);
-		}
-	}
+	let elem_ty = index_res_typeident(context, array_data.ty, array_data.span);
+
 	// TODO: DerefArray
 	// if deref_array { array = expr_load(...) }
 
@@ -140,7 +145,73 @@ pub fn typecheck_index(
 		context.nodes, node::NodeKind::Index,
 		elem_ty, node::NodeData { index }, span,
 	);
+}
 
+fn elem_typeident(context: *FunctionContext, type: *ty::TypeIdent, elem_count: int, span: int): *ty::TypeIdent {
+	match type.kind {
+		ty::TypeKind::Array => {
+			let array = type.data.array;
+			if array.dimensions[0] != elem_count {
+				err::array_target_length_mismatched(context.parent, array.dimensions[0], elem_count, span);
+			}
+			if array.dimension_length == 1 {
+				return array.parent;
+			}
+			return ty::into_array(
+				&context.parent.typeidents,
+				array.parent,
+				&array.dimensions[1],
+				array.dimension_length - 1,
+			);
+		}
+		ty::TypeKind::Pointer => {
+			return type.data.pointer;
+		}
+		_ => {
+			// TODO: This probably gets handled too
+			err::error(
+				context.parent,
+				err::ErrorKind::ArrayTargetTypeWasNotArray,
+				span
+			);
+		}
+	}
+	return null;
+}
+
+fn index_res_typeident(context: *FunctionContext, type: *ty::TypeIdent, span: int): *ty::TypeIdent {
+	match type.kind {
+		ty::TypeKind::Array => {
+			let array = type.data.array;
+			if array.dimension_length == 1 {
+				return array.parent;
+			}
+			return ty::into_array(
+				&context.parent.typeidents,
+				array.parent,
+				&array.dimensions[1],
+				array.dimension_length - 1,
+			);
+		}
+		ty::TypeKind::Pointer => {
+			if type.data.pointer != null {
+				return type.data.pointer;
+			}
+			err::error(
+				context.parent,
+				err::ErrorKind::IndexAnyPtr,
+				span
+			);
+		}
+		_ => {
+			err::error(
+				context.parent,
+				err::ErrorKind::ExprCannotBeIndexed,
+				span
+			);
+		}
+	}
+	return null;
 }
 
 
@@ -150,30 +221,6 @@ fn is_index_type(type: *ty::TypeIdent): bool {
 	return cast::is_int(type.data.atomic);
 }
 
-    // let elem_ty = match lhs_type {
-    //     TypeIdent::Array(ty, _len) => ty,
-    //     TypeIdent::Ref(Some(ty)) => {
-    //         deref_lhs = true;
-    //         match *ty {
-    //             TypeIdent::Array(ty, _) => ty,
-    //             _ => ty,
-    //         }
-    //     }
-    //     TypeIdent::Ref(None) => {
-    //         return Err(TypecheckError::new(
-    //             TypecheckErrorKind::DereffedAnyPtr,
-    //             context.module_id,
-    //             lhs_span,
-    //         ));
-    //     }
-    //     ty => {
-    //         return Err(TypecheckError::new(
-    //             TypecheckErrorKind::TypeCannotBeIndexed { ty },
-    //             context.module_id,
-    //             lhs_span,
-    //         ));
-    //     }
-    // };
 
 fn find_array_type(
 	context: *FunctionContext,
@@ -182,14 +229,7 @@ fn find_array_type(
 	span: int,
 ): *ty::TypeIdent {
 	if context.target_ty != null {
-		if context.target_ty.kind != ty::TypeKind::Array {
-			err::error(
-				context.parent,
-				err::ErrorKind::ArrayTargetTypeWasNotArray,
-				context.target_ty_span
-			);
-			return null;
-		}
+		// NOTE: This should have been validated to be an array elem
 		return context.target_ty;
 	}
 	if count == 0 {

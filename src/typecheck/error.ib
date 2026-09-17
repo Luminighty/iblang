@@ -56,6 +56,9 @@ pub enum ErrorKind {
 	TypeIdentSymbolWasPrivate,
 	TypeIdentFoundMultiple,
 	TypeIdentFoundMultiplePrivate,
+	TypeIdentArrayDimensionWasNotInt,
+
+	StringTargetWasMultiDimensional,
 
 	DuplicateObjectField,
 	UndefinedObjectField,
@@ -109,6 +112,24 @@ pub fn error(context: *TypecheckContext, kind: ErrorKind, span: int): int {
 	return node::ERROR;
 }
 
+// TODO: Remove these two, and update vardecltypemismatch to accept expected/got types
+pub fn array_target_length_mismatched(context: *TypecheckContext, expected: int, got: int, span: int) {
+	let sb = &context.err_builder;
+	sb::append(sb, "ArrTargetLength Mismatched expected length was ");
+	sb::append_number(sb, expected);
+	sb::append(sb, " but got ");
+	sb::append_number(sb, got);
+	_error(context, span);
+}
+
+pub fn string_target_arr_length_mismatched(context: *TypecheckContext, expected: int, got: int, span: int) {
+	let sb = &context.err_builder;
+	sb::append(sb, "StringTargetArrLengthNotEqual expected length was ");
+	sb::append_number(sb, expected);
+	sb::append(sb, " but got ");
+	sb::append_number(sb, got);
+	_error(context, span);
+}
 pub fn object_missing_field(context: *TypecheckContext, field: str, span: int) {
 	let sb = &context.err_builder;
 	sb::append(sb, "Missing field: ");
@@ -210,6 +231,8 @@ fn append_message(sb: *sb::StringBuilder, error: ErrorKind) {
 	ErrorKind::TypeIdentSymbolNotFound => sb::append(sb, "TypeIdentSymbolNotFound"),
 	ErrorKind::TypeIdentFoundMultiple => sb::append(sb, "TypeIdentFoundMultiple"),
 	ErrorKind::TypeIdentFoundMultiplePrivate => sb::append(sb, "TypeIdentFoundMultiplePrivate"),
+	ErrorKind::TypeIdentArrayDimensionWasNotInt => sb::append(sb, "TypeIdentArrayDimensionWasNotInt"),
+
 
 	ErrorKind::PathEnumExpected => sb::append(sb, "Path resolved as enum variant, but symbol was not an enum."),
 	ErrorKind::PathSymbolWasPrivate => sb::append(sb, "PathSymbolWasPrivate"),
@@ -231,6 +254,10 @@ fn append_message(sb: *sb::StringBuilder, error: ErrorKind) {
 	ErrorKind::IdentSymbolNotFound => sb::append(sb, "IdentSymbolNotFound"),
 	ErrorKind::IdentSymbolWasPrivate => sb::append(sb, "IdentSymbolWasPrivate"),
 	ErrorKind::IdentFoundMultiplePrivate => sb::append(sb, "IdentFoundMultiplePrivate"),
+
+	ErrorKind::StringTargetWasMultiDimensional => sb::append(sb, "StringTargetWasMultiDimensional"),
+
+
 	}
 }
 

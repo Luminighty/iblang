@@ -1,0 +1,57 @@
+# MODULE: src/tests/typecheck/test_globals.ib
+
+STRUCT : Vec2 SYMBOL@5[name=Vec2,module=0] [SIZE=16,ALIGN=8]
+  .0	x	: i64
+  .8	y	: i64
+
+STRUCT : Player SYMBOL@6[name=Player,module=0] [SIZE=32,ALIGN=8]
+  .0	pos	: SYMBOL@5[name=Vec2,module=0]
+  .16	name	: PTR(u8)
+  .24	status	: SYMBOL@7[name=Status,module=0]
+
+
+ENUM : Status [SIZE=1,ALIGN=1]
+  Idle = 0
+  Move = 1
+  Mine = 2
+  Chop = 3
+
+
+GLOBAL LET
+  player
+  TYPE: SYMBOL@6[name=Player,module=0]
+  STRUCT_INIT SYMBOL@6[name=Player,module=0]
+    [ZERO_INIT]
+
+GLOBAL LET
+  other
+  TYPE: SYMBOL@6[name=Player,module=0]
+  STRUCT_INIT SYMBOL@6[name=Player,module=0]
+    pos
+      STRUCT_INIT SYMBOL@5[name=Vec2,module=0]
+        [ZERO_INIT]
+    name
+      STR("Neon")
+    status
+      ENUM_VALUE
+        SYMBOL@7[name=Status,module=0]
+          Idle	:= 0
+
+GLOBAL CONST
+  pos
+  TYPE: SYMBOL@5[name=Vec2,module=0]
+  STRUCT_INIT SYMBOL@5[name=Vec2,module=0]
+    x
+      I64(1)
+    y
+      I64(10)
+
+GLOBAL CONST
+  DEFAULT_STATUS
+  TYPE: SYMBOL@7[name=Status,module=0]
+  ENUM_VALUE
+    SYMBOL@7[name=Status,module=0]
+      Idle	:= 0
+
+
+

@@ -96,46 +96,6 @@ fn typecheck_struct_init(context: *function::FunctionContext, init: *ObjectInit,
 			span
 		);
 	}
-
-	for let i = 0; i < init.field_count; i+=1 {
-		let found = false;
-		let obj_def_idx = 0;
-		for obj_def_idx = 0; obj_def_idx < object_def.field_count; obj_def_idx+=1 {
-			if init.fields[i].field == object_def.fields[obj_def_idx].field {
-				found = true;
-				break;
-			}
-		}
-		if !found {
-			// TODO: Try to find alternatives
-			err::error(
-				context.parent,
-				err::ErrorKind::UndefinedObjectField,
-				init.fields[i].field_span
-			);
-			continue;
-		}
-		// NOTE: Some weird error that I want to investigate if it shows up
-		if init.fields[i].value < 0 {
-			err::error(context.parent, err::ErrorKind::UnknownError, init.fields[i].field_span); 
-			return;
-		}
-
-		let is_ok = true;
-		init.fields[i].value = cast::implicit(
-			context,
-			init.fields[i].value,
-			object_def.fields[obj_def_idx].type,
-			&is_ok
-		);
-		if !is_ok {
-			err::error(
-				context.parent,
-				err::ErrorKind::ObjectInitFieldTypeMismatch,
-				init.fields[i].field_span,
-			);
-		}
-	}
 }
 
 
@@ -150,36 +110,7 @@ fn typecheck_union_init(context: *function::FunctionContext, init: *ObjectInit, 
 		);
 		return;
 	}
-	let object_def = symbol::get_deep(init.type).object_def;
-
-	let field = init.fields[0];
-	let field_def = obj_def::get_field(object_def, field.field);
-	if field_def == null {
-		// TODO: Try to find alternatives
-		err::error(
-			context.parent,
-			err::ErrorKind::UndefinedObjectField,
-			field.field_span,
-		);
-		return;
-	}
-
-	let is_ok = true;
-	field.value = cast::implicit(
-		context,
-		field.value,
-		field_def.type,
-		&is_ok
-	);
-	if !is_ok {
-		err::error(
-			context.parent,
-			err::ErrorKind::ObjectInitFieldTypeMismatch,
-			field.field_span,
-		);
-	}
 }
-
 
 
 fn object_init(context: *function::FunctionContext, data: ast_expr::ObjectInit, span: int): ObjectInit {
@@ -193,10 +124,54 @@ fn object_init(context: *function::FunctionContext, data: ast_expr::ObjectInit, 
 			sizeof(ObjectFieldInit) * field_count
 		),
 	};
+	if symbol::is_none(type) { return init; }
+	if !symbol::is_object(type) {
+		err::error(
+			context.parent,
+			err::ErrorKind::UnknownSymbolForObjectInit,
+			span,
+		);
+		return init;
+	}
+	let object_def = symbol::get_deep(init.type).object_def;
 	for let i = 0; i < field_count; i+=1 {
 		let field = &data.fields[i];
+
+		let found = false;
+		let obj_def_idx = 0;
+		for obj_def_idx = 0; obj_def_idx < object_def.field_count; obj_def_idx+=1 {
+			if field.field == object_def.fields[obj_def_idx].field {
+				found = true;
+				break;
+			}
+		}
+		if !found {
+			// TODO: Try to find alternatives
+			err::error(
+				context.parent,
+				err::ErrorKind::UndefinedObjectField,
+				data.fields[i].field_span
+			);
+			continue;
+		}
+		let type = object_def.fields[obj_def_idx].type;
+		let previous_target_ty = context.target_ty;
+		context.target_ty = type;
+
 		let value_res = node::typecheck(context, field.value);
 		let value = value_res.node;
+
+		context.target_ty = previous_target_ty;
+
+		let is_ok = true;
+		value = cast::implicit(context, value, type, &is_ok);
+		if !is_ok {
+			err::error(
+				context.parent,
+				err::ErrorKind::ObjectInitFieldTypeMismatch,
+				data.fields[i].field_span
+			);
+		}
 
 		init.fields[i] = ObjectFieldInit {
 			field: field.field,

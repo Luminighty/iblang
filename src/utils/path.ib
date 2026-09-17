@@ -178,7 +178,6 @@ fn append(nodes: *vec::Vec, path: sv::StringView) {
 	if sv::eq_str(path, "..") { vec::pop(nodes); return; }
 	if sv::eq_str(path, ".") { return; }
 	let node: *sv::StringView = vec::push(nodes);
-	// TODO: Maybe store this in some global storage
 	*node = path;
 }
 

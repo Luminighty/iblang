@@ -197,16 +197,10 @@ pub fn include(context: *CodegenContext, message: str) {
 	sb::append_char(&context.sb, '\n');
 }
 
-// TODO: Fix treesitter inside strings
 pub fn comment(context: *CodegenContext, message: str) {
-	sb::append_char(&context.sb, '/');
-	sb::append_char(&context.sb, '*');
-	sb::append_char(&context.sb, ' ');
+	sb::append(&context.sb, "/* ");
 	sb::append(&context.sb, message);
-	sb::append_char(&context.sb, ' ');
-	sb::append_char(&context.sb, '*');
-	sb::append_char(&context.sb, '/');
-	sb::append_char(&context.sb, '\n');
+	sb::append(&context.sb, " */\n");
 }
 
 

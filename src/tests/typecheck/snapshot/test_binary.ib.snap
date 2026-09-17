@@ -187,6 +187,24 @@ FN assign_arith
     ASSIGN_MUL
       VAR@3 [ident=f,ty=f64]
       F64(2.000000)
+    VAR_DECL LET b@4
+      TYPE: i64
+      I64(20)
+    ASSIGN_BITAND
+      VAR@4 [ident=b,ty=i64]
+      I64(15)
+    ASSIGN_BITOR
+      VAR@4 [ident=b,ty=i64]
+      I64(48)
+    ASSIGN_BITXOR
+      VAR@4 [ident=b,ty=i64]
+      I64(2)
+    BIT_SHIFT_RIGHT
+      VAR@4 [ident=b,ty=i64]
+      I64(2)
+    BIT_SHIFT_LEFT
+      VAR@4 [ident=b,ty=i64]
+      I64(4)
 
 FN pred
   return: void

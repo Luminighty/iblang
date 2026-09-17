@@ -28,10 +28,14 @@ pub fn run_tests() {
 	test("test_struct.ib");
 	test("test_union.ib");
 	test("test_error_objects.ib");
+	test("test_autoderef.ib");
+	test("test_globals.ib");
+	test("test_array.ib");
 
 	test("test_error_statements.ib");
 	test("test_error_return.ib");
 	test("test_error_loop.ib");
+	test("test_error_array.ib");
 
 	test("test_function_flow.ib");
 

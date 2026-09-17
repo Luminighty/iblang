@@ -115,22 +115,16 @@ FN nested
       I64(12)
     VAR_DECL LET attack@2
       TYPE: u16
-      CAST Method: Truncate
-        I64(5)
-        CAST_INTO u16
+      U16(5)
     VAR_DECL LET player@3
       TYPE: SYMBOL@4[name=Player,module=0]
       STRUCT_INIT SYMBOL@4[name=Player,module=0]
         pos
           STRUCT_INIT SYMBOL@6[name=Vec2,module=0]
             x
-              CAST Method: Truncate
-                F64(10.300000)
-                CAST_INTO f32
+              F32(10.300000)
             y
-              CAST Method: Truncate
-                F64(12.199999)
-                CAST_INTO f32
+              F32(12.199999)
         stats
           STRUCT_INIT SYMBOL@5[name=Stats,module=0]
             health
@@ -140,9 +134,7 @@ FN nested
             attack
               VAR@2 [ident=attack,ty=u16]
             magic
-              CAST Method: Truncate
-                I64(3)
-                CAST_INTO u16
+              U16(3)
         name
           STR("Player")
 

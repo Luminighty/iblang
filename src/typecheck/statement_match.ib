@@ -164,8 +164,8 @@ fn typecheck_arm(
 	if has_default && match_context.found_default {
 		// TODO: Update span to point to the default case line
 		err::error(
-			context.parent, 
-			err::ErrorKind::MatchMultipleDefaultCase, 
+			context.parent,
+			err::ErrorKind::MatchMultipleDefaultCase,
 			span
 		);
 	}

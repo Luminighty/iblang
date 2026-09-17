@@ -3,18 +3,18 @@
     - [ ] Prevent &/* unary ops with literals(non-addressable things)
           This can be fixed with L/RValues I think?
     - [?] Lvalues/Rvalues
-- [ ] Arrays
-    - [ ] Array Decay
-    - [ ] Tests
-- [ ] Globals
-    - [ ] Tests
 - [ ] Clean up all TODO items
-- [ ] Add support for binary/hexa numbers
-- [ ] Auto-deref Tests
-- [ ] ""Apply Default Promotions""
-    - used for varargs casts
-- [ ] Test Coverage for AssignBit ops
+- [X] Add support for binary/hexa numbers
+- [ ] ""Default Promotions"" (used for varargs casts)
 - [ ] Fix Sourcemap issue on selfhosted version
+- [ ] Tests
+    - [X] AssignBit ops
+    - [X] Auto-deref
+    - [X] Globals
+    - [O] Arrays
+    - [O] Multi-dimensional array
+    - [O] Array Decay
+
 
 ## Improvements
 - [ ] Symbol aliasing/reexporting <3
@@ -39,13 +39,12 @@
     - [ ] ObjectInit
 
 ## Low prio
-- [ ] TreeSitter Fixes
-    - [ ] Object Init with path
-    - [ ] Object Zero Init
-    - [ ] Object init with only keys `Foo { bar }` form over `Foo { bar: 123 }`
-    - [ ] Path types err::Errors
-    - [ ] pub const BLUE = "\x1b[1m\x1b[34m";
-    - [ ] Enum variants col;
-    - [ ] CONSTANTS
-
+- [X] TreeSitter Fixes
+    - [X] Object Init with path
+    - [X] Object Zero Init
+    - [X] Object init with only keys `Foo { bar }` form over `Foo { bar: 123 }`
+    - [X] Path types err::Errors
+    - [X] pub const BLUE = "\x1b[1m\x1b[34m";
+    - [X] Enum variants col;
+    - [X] CONSTANTS
 

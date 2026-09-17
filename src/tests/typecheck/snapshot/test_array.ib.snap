@@ -1,0 +1,145 @@
+# MODULE: src/tests/typecheck/test_array.ib
+
+FN common
+  return: void
+  BLOCK
+    VAR_DECL LET arr@1
+      TYPE: ARR(i64[6])
+      ARRAY
+        I64(1)
+        I64(2)
+        I64(3)
+        I64(4)
+        I64(5)
+        I64(6)
+    VAR_DECL LET x@2
+      TYPE: i64
+      INDEX
+          VAR@1 [ident=arr,ty=ARR(i64[6])]
+        [IDX]
+          I64(1)
+    ASSIGN
+      INDEX
+          VAR@1 [ident=arr,ty=ARR(i64[6])]
+        [IDX]
+          I64(1)
+      I64(10)
+    VAR_DECL LET s@3
+      TYPE: PTR(u8)
+      STR("Hello World")
+
+FN set
+    arr : PTR(i64)
+    idx : i64
+    val : i64
+  return: void
+  BLOCK
+    ASSIGN
+      INDEX
+          VAR@1 [ident=arr,ty=PTR(i64)]
+        [IDX]
+          VAR@2 [ident=idx,ty=i64]
+      VAR@3 [ident=val,ty=i64]
+
+FN arr_decay
+  return: void
+  BLOCK
+    VAR_DECL LET arr@1
+      TYPE: ARR(i64[6])
+      ARRAY
+        I64(1)
+        I64(2)
+        I64(3)
+        I64(4)
+        I64(5)
+        I64(6)
+    [CALL] CALLEE:
+        SYMBOL@2[name=set,module=0]
+      ARG[0]
+        CAST Method: ArrayDecay
+          VAR@1 [ident=arr,ty=ARR(i64[6])]
+          CAST_INTO PTR(i64)
+      ARG[1]
+        I64(3)
+      ARG[2]
+        I64(10)
+
+FN test
+    val : i64
+  return: void
+  BLOCK
+
+FN multi_dimensional
+  return: void
+  BLOCK
+    VAR_DECL LET arr@1
+      TYPE: ARR(i64[3][2])
+      ARRAY
+        ARRAY
+          I64(1)
+          I64(2)
+        ARRAY
+          I64(3)
+          I64(4)
+        ARRAY
+          I64(5)
+          I64(6)
+    ASSIGN
+      INDEX
+          INDEX
+              VAR@1 [ident=arr,ty=ARR(i64[3][2])]
+            [IDX]
+              I64(0)
+        [IDX]
+          I64(1)
+      I64(10)
+    ASSIGN
+      INDEX
+          INDEX
+              VAR@1 [ident=arr,ty=ARR(i64[3][2])]
+            [IDX]
+              I64(1)
+        [IDX]
+          I64(0)
+      I64(20)
+    [CALL] CALLEE:
+        SYMBOL@4[name=test,module=0]
+      ARG[0]
+        INDEX
+            INDEX
+                VAR@1 [ident=arr,ty=ARR(i64[3][2])]
+              [IDX]
+                I64(2)
+          [IDX]
+            I64(0)
+
+FN typeidents
+  return: void
+  BLOCK
+    VAR_DECL LET arr@1
+      TYPE: ARR(i64[6])
+      ARRAY
+        I64(1)
+        I64(2)
+        I64(3)
+        I64(4)
+        I64(5)
+        I64(6)
+    VAR_DECL LET msg@2
+      TYPE: ARR(u8[5])
+      STR("Hello")
+    VAR_DECL LET arr@3
+      TYPE: ARR(i64[3][2])
+      ARRAY
+        ARRAY
+          I64(1)
+          I64(2)
+        ARRAY
+          I64(3)
+          I64(4)
+        ARRAY
+          I64(5)
+          I64(6)
+
+
+
