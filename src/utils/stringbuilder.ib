@@ -93,6 +93,10 @@ fn append_hex_escape(builder: *StringBuilder, byte: char) {
 	append_char(builder, hex_digits[low]);
 }
 
+pub fn append_sb(builder: *StringBuilder, source: *StringBuilder) {
+	append(builder, merge(source));
+}
+
 pub fn append(builder: *StringBuilder, content: str) {
 	if content == null { return; }
 	append_n(builder, content, stdlib::strlen(content));

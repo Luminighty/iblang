@@ -210,9 +210,9 @@ pub fn typecheck_vardecl(
 		value = cast::implicit(context, value, type, &cast_res);
 		if !cast_res {
 			had_error = true;
-			err::error(
+			err::vardecl_type_mismatch(
 				context.parent,
-				err::ErrorKind::VarDeclTypeMismatch,
+				type, value_ty,
 				type_span
 			);
 		}

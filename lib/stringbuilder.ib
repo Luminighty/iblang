@@ -1,0 +1,285 @@
+const stdlib = import "@stdlib"
+
+
+pub struct StringBuilder {
+	head: *Node,
+	tail: *Node,
+	length: int,
+	node_count: int,
+}
+
+
+struct Node {
+	capacity: int,
+	length: int,
+	next: *Node,
+	content: str,
+}
+
+
+pub fn new(): StringBuilder {
+	return StringBuilder {
+		head: null,
+		tail: null,
+		length: 0,
+		node_count: 0,
+	};
+}
+
+
+pub fn free(builder: *StringBuilder) {
+	let current = builder.head;
+	while current != null {
+		let next = current.next;
+		stdlib::free(current);
+		current = next;
+	}
+	builder.head = null;
+	builder.tail = null;
+	builder.length = 0;
+	builder.node_count = 0;
+}
+
+
+pub fn with_capacity(capacity: int): StringBuilder {
+	stdlib::assert(capacity > 0, "Capacity was not positive");
+	let node = allocate_node(capacity);
+	return StringBuilder {
+		head: node,
+		tail: node,
+		length: 0,
+		node_count: 1,
+	};
+}
+
+
+pub fn ends_with_char(builder: *StringBuilder, c: char): bool {
+	if builder.tail == null { return false; }
+	if builder.tail.length == 0 { return false; }
+	return builder.tail.content[builder.tail.length - 1] == c;
+}
+
+
+pub fn append_escaped_str(builder: *StringBuilder, content: str) {
+	if content == null { return; }
+	let len = stdlib::strlen(content);
+	for let i = 0; i < len; i+= 1 {
+		match content[i] {
+			'\0' => append(builder, "\\0"),
+			'\n' => append(builder, "\\n"),
+			'\t' => append(builder, "\\t"),
+			'\r' => append(builder, "\\r"),
+			'\\' => append(builder, "\\\\"),
+			'"' => append(builder, "\\\""),
+			_ => {
+				let byte = content[i];
+				if byte < 32 || byte >= 127 {
+					append_hex_escape(builder, byte);
+				} else {
+					append_char(builder, byte);
+				}
+			}
+		}
+	}
+}
+
+
+fn append_hex_escape(builder: *StringBuilder, byte: char) {
+	let hex_digits = "0123456789ABCDEF";
+	append(builder, "\\x");
+	let high = byte / 16;
+	let low = byte % 16;
+	append_char(builder, hex_digits[high]);
+	append_char(builder, hex_digits[low]);
+}
+
+pub fn append_sb(builder: *StringBuilder, source: *StringBuilder) {
+	append(builder, merge(source));
+}
+
+pub fn append(builder: *StringBuilder, content: str) {
+	if content == null { return; }
+	append_n(builder, content, stdlib::strlen(content));
+}
+
+
+pub fn append_char(builder: *StringBuilder, c: char) {
+	let start = reserve(builder, 1);
+	start[0] = c;
+}
+
+pub fn append_debug(builder: *StringBuilder, content: str) {
+	let len = stdlib::strlen(content);
+	for let i = 0; i < len; i+=1 {
+		append_debug_char(builder, content[i]);
+	}
+}
+
+pub fn append_debug_char(builder: *StringBuilder, c: char) {
+	if c == 127 { append(builder, "[DEL]"); return; }
+	if c <= 31 { append_number(builder, c); return; }
+	append_char(builder, c);
+}
+
+pub fn append_n(builder: *StringBuilder, content: str, length: int) {
+	let start = reserve(builder, length);
+	stdlib::memcpy(start, content, sizeof(char) * length);
+}
+
+
+pub fn repeat(builder: *StringBuilder, content: str, count: int) {
+	let content_len = stdlib::strlen(content);
+	let start = reserve(builder, content_len * count);
+	for let i = 0; i < count; i+=1 {
+		let offset = i * content_len;
+		stdlib::memcpy(&start[offset], content, sizeof(char) * content_len);
+	}
+}
+
+
+pub fn append_number(builder: *StringBuilder, number: int) {
+	let width = number_width(number);
+	let head = reserve(builder, width);
+	let is_negative = number < 0;
+	if is_negative { number *= -1; }
+	for let i = width - 1; i >= 0; i-=1 {
+		head[i] = (number % 10) + '0';
+		number /= 10;
+	}
+	if is_negative { head[0] = '-'; }
+}
+
+fn absf(number: float): float {
+	if number < 0 { return -number; }
+	return number;
+}
+
+pub fn append_float(builder: *StringBuilder, number: float, precision: int) {
+	let whole: int = number as int;
+	let fract = absf(number) - (whole as float);
+	let width = number_width(whole);
+	let head = reserve(builder, width + precision + 1);
+	let whole_head = head;
+	let fract_head = &head[width + 1];
+	head[width] = '.';
+	let is_negative = number < 0;
+	if is_negative {
+		width -= 1;
+		head[0] = '-';
+		whole_head = &head[1];
+	}
+	for let i = width - 1; i >= 0; i-=1 {
+		whole_head[i] = (whole % 10) + '0';
+		whole /= 10;
+	}
+
+	for let i = 0; i < precision; i+=1 {
+		let digit: int = fract * 10;
+		fract_head[i] = (digit % 10) + '0';
+		fract *= 10;  // Remove this digit
+	}
+}
+
+
+pub fn reserve(builder: *StringBuilder, length: int): str {
+	// NOTE: +1 to append \0
+	if builder.tail == null {
+		let first_capacity = length * 2;
+		if first_capacity < 1024 { first_capacity = 1024; }
+		builder.tail = allocate_node(first_capacity);
+		if builder.head == null { builder.head = builder.tail; }
+		builder.node_count = 1;
+	}
+
+	let required_capacity = builder.tail.length + length + 1;
+	if required_capacity > builder.tail.capacity {
+		let new_capacity = builder.tail.capacity * 2;
+		if new_capacity < length { new_capacity = length * 2; }
+		let new_tail = allocate_node(new_capacity);
+
+		builder.tail.next = new_tail;
+		builder.tail = new_tail;
+		builder.node_count += 1;
+	}
+	let ptr = &builder.tail.content[builder.tail.length];
+	builder.tail.length += length;
+	builder.length += length;
+	builder.tail.content[builder.tail.length] = '\0';
+	return ptr;
+}
+
+
+// Allocates and returns string giving ownership to the caller
+pub fn build(builder: *StringBuilder): str {
+	let string: str = stdlib::malloc(sizeof(char) * (builder.length + 1));
+	let merged = merge(builder);
+	stdlib::memcpy(string, merged, sizeof(char) * builder.length + 1);
+	return string;
+}
+
+
+const EMPTY_STR = "";
+// Merges all the string nodes into a single one and returns a reference to it.
+pub fn merge(builder: *StringBuilder): str {
+	if builder.node_count == 0 { return EMPTY_STR; }
+	if builder.node_count == 1 { return builder.tail.content; }
+
+	let merged_length = builder.length;
+	let merged_capacity = builder.length * 2;
+	let new_head = allocate_node(merged_capacity);
+
+	merge_into(builder, new_head.content);
+	free(builder);
+
+	builder.length = merged_length;
+	builder.node_count = 1;
+	builder.tail = new_head;
+	builder.head = new_head;
+	return new_head.content;
+}
+
+
+pub fn reset(builder: *StringBuilder) {
+	merge(builder);
+	builder.length = 0;
+	if builder.head != null {
+		builder.head.length = 0;
+		builder.head.content[0] = '\0';
+	}
+}
+
+
+fn merge_into(builder: *StringBuilder, target: str) {
+	let current = builder.head;
+	let offset = 0;
+	while current != null {
+		stdlib::memcpy(&target[offset], current.content, current.length);
+		offset += current.length;
+		current = current.next;
+	}
+	target[builder.length] = '\0';
+}
+
+
+fn allocate_node(capacity: int): *Node {
+	if capacity <= 0 { return null; }
+	let node: *Node = stdlib::malloc(sizeof(Node) + sizeof(char) * capacity);
+	node.capacity = capacity;
+	node.length = 0;
+	node.next = null;
+	node.content = &node[1] as *any;
+	return node;
+}
+
+
+fn number_width(n: int): int {
+	if n == 0 { return 1; }
+	let width = 0;
+	if n < 0 { n *= -1; width += 1; }
+	while n > 0 {
+		width += 1;
+		n /= 10;
+	}
+	return width;
+}
+

@@ -107,6 +107,9 @@ pub fn resolve_path_node(context: *FunctionContext, ident: str, span: int): int 
 			let enum_def = deep.enum_def;
 			let field_idx = enums::field_idx(enum_def, ident);
 			let value = enum_def.fields[field_idx].value;
+			if field_idx < 0 {
+				return err::undefined_enum_variant(context.parent, enum_def, ident, span);
+			}
 			stdlib::assert(field_idx >= 0, "field_idx not found!");
 			let enum_val = expr::EnumValue { symbol, field_idx, value };
 			return node::push(

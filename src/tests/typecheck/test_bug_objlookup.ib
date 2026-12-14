@@ -1,0 +1,20 @@
+struct Range {
+	from: int,
+	to: int,
+	step: int,
+}
+
+fn main(argc: i32, argv: *str): i32 {
+	let range = Range {
+		from: 10, to: 30, step: 5,
+	};
+	for let i = range.from; i <= range.tov; i+=range.step {
+		print(i);
+	}
+	let i = 10 < tov;
+	let i = 10 < range.tov;
+	return 0;
+}
+
+
+fn print(i: int) {}

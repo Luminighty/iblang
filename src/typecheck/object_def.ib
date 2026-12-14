@@ -222,7 +222,7 @@ pub fn debug_union(sb: *sb::StringBuilder, module: *mod::Module, obj: *ObjectDef
 }
 
 
-fn debug_object_def(sb: *sb::StringBuilder, module: *mod::Module, obj: *ObjectDef, kind: str) {
+fn debug_object_def(sb: *sb::StringBuilder, _module: *mod::Module, obj: *ObjectDef, kind: str) {
 	// if obj.declaration.is_public { sb::append(sb, "PUB "); }
 	sb::append(sb, kind);
 	sb::append(sb, " : ");

@@ -1,0 +1,79 @@
+Type Error: ObjectFieldNotFound
+    ---> src/tests/typecheck/test_bug_objlookup.ib:11:37
+    |
+ 11 | 	for let i = range.from; i <= range.tov; i+=range.step {
+    | 	                                   ^^^
+
+Type Error: VariableNotFound
+    ---> src/tests/typecheck/test_bug_objlookup.ib:14:15
+    |
+ 14 | 	let i = 10 < tov;
+    | 	             ^^^
+
+Type Error: ObjectFieldNotFound
+    ---> src/tests/typecheck/test_bug_objlookup.ib:15:21
+    |
+ 15 | 	let i = 10 < range.tov;
+    | 	                   ^^^
+
+# MODULE: src/tests/typecheck/test_bug_objlookup.ib
+
+STRUCT : Range SYMBOL@3[name=Range,module=0] [SIZE=24,ALIGN=8]
+  .0	from	: i64
+  .8	to	: i64
+  .16	step	: i64
+
+
+FN main
+    argc : i32
+    argv : PTR(PTR(u8))
+  return: i32
+  BLOCK
+    VAR_DECL LET range@3
+      TYPE: SYMBOL@3[name=Range,module=0]
+      STRUCT_INIT SYMBOL@3[name=Range,module=0]
+        from
+          I64(10)
+        to
+          I64(30)
+        step
+          I64(5)
+    FOR
+      INIT
+        VAR_DECL LET i@4
+          TYPE: i64
+          STRUCT_FIELD_LOOKUP
+            VAR@3 [ident=range,ty=SYMBOL@3[name=Range,module=0]]
+            [FIELD] from
+      COND
+        ERROR
+      ACC
+        ASSIGN_ADD
+          VAR@4 [ident=i,ty=i64]
+          STRUCT_FIELD_LOOKUP
+            VAR@3 [ident=range,ty=SYMBOL@3[name=Range,module=0]]
+            [FIELD] step
+      BODY
+        BLOCK
+          [CALL] CALLEE:
+              SYMBOL@2[name=print,module=0]
+            ARG[0]
+              VAR@4 [ident=i,ty=i64]
+    VAR_DECL LET i@5
+      TYPE: !UNKNOWN!
+      ERROR
+    VAR_DECL LET i@6
+      TYPE: !UNKNOWN!
+      ERROR
+    RETURN
+      CAST Method: Truncate
+        I64(0)
+        CAST_INTO i32
+
+FN print
+    i : i64
+  return: void
+  BLOCK
+
+
+

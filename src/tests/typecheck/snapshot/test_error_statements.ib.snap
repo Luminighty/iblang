@@ -1,16 +1,16 @@
-Type Error: VarDeclTypeMismatch
+Type Error: Variable declaration type mismatched. Expected `bool` but got `f64`
    ---> src/tests/typecheck/test_error_statements.ib:6:9
    |
  6 | 	let x: bool = 10.5;
    | 	       ^^^^
 
-Type Error: VarDeclTypeMismatch
+Type Error: Variable declaration type mismatched. Expected `i64` but got `bool`
    ---> src/tests/typecheck/test_error_statements.ib:7:9
    |
  7 | 	let x: int = true;
    | 	       ^^^
 
-Type Error: VarDeclTypeMismatch
+Type Error: Variable declaration type mismatched. Expected `f32` but got `bool`
    ---> src/tests/typecheck/test_error_statements.ib:8:9
    |
  8 | 	let x: f32 = true;

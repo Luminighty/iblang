@@ -113,7 +113,7 @@ pub fn typecheck_extern(
 }
 
 
-pub fn debug_extern_global(sb: *sb::StringBuilder, module: *mod::Module, extrn: *ExternGlobal) {
+pub fn debug_extern_global(sb: *sb::StringBuilder, _module: *mod::Module, extrn: *ExternGlobal) {
 	sb::append(sb, "EXTERN_GLOBAL ");
 	sb::append(sb, extrn.name);
 	sb::append(sb, " : ");

@@ -1,0 +1,118 @@
+Type Error: IdentSymbolNotFound
+    ---> src/tests/typecheck/test_sizeof.ib:35:8
+    |
+ 35 | 	code: MyEnum,
+    | 	      ^^^^^^
+
+# MODULE: src/tests/typecheck/test_sizeof.ib
+
+EXTERN FN printf
+    msg : PTR(u8)
+  ...
+  return: void
+
+
+STRUCT : Vec2 SYMBOL@3[name=Vec2,module=0] [SIZE=16,ALIGN=8]
+  .0	x	: i64
+  .8	y	: i64
+
+STRUCT : Rect SYMBOL@4[name=Rect,module=0] [SIZE=56,ALIGN=8]
+  .0	topLeft	: SYMBOL@3[name=Vec2,module=0]
+  .16	bottomRight	: SYMBOL@3[name=Vec2,module=0]
+  .32	colors	: ARR(i64[3])
+
+STRUCT : Complex SYMBOL@5[name=Complex,module=0] [SIZE=24,ALIGN=8]
+  .0	id	: i64
+  .8	payload	: SYMBOL@8[name=MyUnion,module=0]
+  .16	flags	: ARR(bool[4])
+
+STRUCT : Mega SYMBOL@6[name=Mega,module=0] [SIZE=176,ALIGN=8]
+  .0	position	: SYMBOL@3[name=Vec2,module=0]
+  .16	bounds	: SYMBOL@4[name=Rect,module=0]
+  .72	payloads	: ARR(SYMBOL@8[name=MyUnion,module=0][2])
+  .88	flags	: ARR(bool[5])
+  .93	code	: !UNKNOWN!
+  .96	ptr	: PTR(SYMBOL@4[name=Rect,module=0])
+  .104	arr_of_vecs	: ARR(SYMBOL@3[name=Vec2,module=0][4])
+  .168	nested_union	: SYMBOL@8[name=MyUnion,module=0]
+
+STRUCT : FixedArray SYMBOL@7[name=FixedArray,module=0] [SIZE=40,ALIGN=8]
+  .0	elems	: ARR(u8[32])
+  .32	count	: u64
+
+
+UNION : MyUnion SYMBOL@8[name=MyUnion,module=0] [SIZE=8,ALIGN=8]
+  .0	a	: i64
+  .0	b	: ARR(u8[8])
+
+
+ENUM : SmallEnum [SIZE=1,ALIGN=1]
+  A = 0
+  B = 1
+  C = 2
+
+ENUM : MidEnum [SIZE=4,ALIGN=4]
+  A = 0
+  B = 1
+  C = 70000
+
+ENUM : BigEnum [SIZE=8,ALIGN=8]
+  A = 0
+  B = 1
+  C = 4300000000
+
+
+FN main
+    argc : i64
+    argv : PTR(PTR(u8))
+  return: i64
+  BLOCK
+    STR("sizeof(int)")
+    U64(8)
+    STR("sizeof(char)")
+    U64(1)
+    STR("sizeof(bool)")
+    U64(1)
+    STR("sizeof(Vec2)")
+    U64(16)
+    STR("sizeof(Rect)")
+    U64(56)
+    STR("sizeof(MyUnion)")
+    U64(8)
+    STR("sizeof(Complex)")
+    U64(24)
+    STR("sizeof(SmallEnum)")
+    U64(1)
+    STR("sizeof(MidEnum)")
+    U64(4)
+    STR("sizeof(BigEnum)")
+    U64(8)
+    STR("sizeof(int[4])")
+    U64(32)
+    STR("sizeof(Vec2[3])")
+    U64(48)
+    STR("sizeof(*int)")
+    U64(8)
+    STR("sizeof(*Vec2)")
+    U64(8)
+    STR("sizeof(Rect[2])")
+    U64(112)
+    STR("sizeof(MyUnion[5])")
+    U64(40)
+    STR("sizeof(*MyUnion)")
+    U64(8)
+    STR("sizeof(FixedArray)")
+    U64(40)
+    STR("sizeof(Mega)")
+    U64(176)
+    STR("sizeof(Mega[3])")
+    U64(528)
+    STR("sizeof(*Mega)")
+    U64(8)
+    STR("sizeof(*Mega[2])")
+    U64(8)
+    RETURN
+      I64(0)
+
+
+

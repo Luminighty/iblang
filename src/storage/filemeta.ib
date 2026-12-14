@@ -115,7 +115,7 @@ fn line_start(meta: *FileMeta, line: int): int {
 }
 
 
-fn file_hash(key: Key): int {
+fn file_hash(key: *Key): int {
 	let hash = 107;
 	let file = key.file;
 	for let i = 0; file[i] != '\0'; i+=1 {
@@ -125,7 +125,7 @@ fn file_hash(key: Key): int {
 }
 
 
-fn file_eq(left: Key, right: Key): bool {
+fn file_eq(left: *Key, right: *Key): bool {
 	let left = left.file;
 	let right = right.file;
 	return stdlib::strcmp(left, right) == 0;

@@ -85,20 +85,22 @@ pub fn typecheck_call(
 		call.args[i] = arg;
 		if arg == node::ERROR { continue; }
 		let arg_data = node::get(context.nodes, arg);
-		// NOTE: We can skip varargs. If we did not have varargs, 
-		//         then CallArgCountIncorrect catches it
-		if i >= fn_type.args_length {
+		if i < fn_type.args_length {
+			let cast_res = true;
+			call.args[i] = cast::implicit(context, call.args[i], fn_type.args[i], &cast_res);
+			if !cast_res {
+				err::error(
+					context.parent,
+					err::ErrorKind::CallArgTypeNotMatched,
+					arg_data.span
+				);
+			}
 			continue;
+		} else if fn_type.has_varargs {
+			call.args[i] = cast::default_promotion(context, call.args[i]);
 		}
-		let cast_res = true;
-		call.args[i] = cast::implicit(context, call.args[i], fn_type.args[i], &cast_res);
-		if !cast_res {
-			err::error(
-				context.parent,
-				err::ErrorKind::CallArgTypeNotMatched,
-				arg_data.span
-			);
-		}
+		// NOTE: If I did not have varargs, then the extra nodes won't be casted,
+		//       and instead get caught by the CallArgCountIncorrect error
 	}
 
 	return node::result(
@@ -162,7 +164,9 @@ pub fn typecheck_sizeof(
 	return node::push(
 		context.nodes,
 		node::NodeKind::Literal,
-		ty::atomic(&context.parent.typeidents, ty::AtomicType::U64), node::NodeData { literal }, span,
+		ty::atomic(&context.parent.typeidents, ty::AtomicType::U64),
+		node::NodeData { literal },
+		span,
 	);
 }
 
@@ -213,7 +217,7 @@ pub fn autoderef(context: *FunctionContext, expr: int): int {
 // ///////////////////////////
 
 
-pub fn debug_variable(sb: *sb::StringBuilder, nodes: *node::Nodes, var: *Variable, ty: *ty::TypeIdent, depth: int) {
+pub fn debug_variable(sb: *sb::StringBuilder, _nodes: *node::Nodes, var: *Variable, ty: *ty::TypeIdent, depth: int) {
 	sb::repeat(sb, "  ", depth);
 	sb::append(sb, "VAR@");
 	sb::append_number(sb, var.id);

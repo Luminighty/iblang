@@ -37,12 +37,13 @@ pub fn generated_filename(outfile: str): str {
 
 pub fn context(modules: *vec::Vec, outfile: str, verbose: bool): CodegenContext {
 	let file = stdlib::fopen(outfile, "w");
+	stdlib::assert(file != null, "failed to open outfile");
 	return CodegenContext {
 		modules,
 		sb: sb::new(),
 		work_sb: sb::new(),
 		file,
-		enable_sourcemap: false,
+		enable_sourcemap: true,
 		verbose,
 	};
 }
@@ -197,6 +198,11 @@ pub fn include(context: *CodegenContext, message: str) {
 	sb::append_char(&context.sb, '\n');
 }
 
+pub fn comment_inline(context: *CodegenContext, message: str) {
+	sb::append(&context.sb, "/* ");
+	sb::append(&context.sb, message);
+	sb::append(&context.sb, " */");
+}
 pub fn comment(context: *CodegenContext, message: str) {
 	sb::append(&context.sb, "/* ");
 	sb::append(&context.sb, message);

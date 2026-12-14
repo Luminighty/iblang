@@ -3,6 +3,7 @@ const vec = import "./vec.ib"
 const utils = import "./mod.ib"
 const sv = import "./stringview.ib"
 const sb = import "./stringbuilder.ib"
+const fs = import "./fs.ib"
 const strings = import "../storage/strings.ib"
 
 
@@ -72,13 +73,40 @@ pub fn print_debug(path: *Path) {
 let stdlib_path: str = null;
 const STDLIB_PATH = "./lib/stdlib.ib";
 pub fn build(path: *Path, sb: *sb::StringBuilder) {
-	// WARN: This is really bad, just a temporary fix for stdlib
-	// 	Improve this by doing something like /lib/iblang/ or ./lib (maybe outside of this fn)
 	if path.is_library {
-		let s = strings::insert(STDLIB_PATH, stdlib::strlen(STDLIB_PATH));
-		sb::append(sb, s);
+		build_library(path, sb);
+	} else {
+		build_path_sb(path, sb);
+	}
+}
+
+
+fn build_library(path: *Path, sb: *sb::StringBuilder) {
+	let final_sb = sb::new();
+	sb::append(&final_sb, "./lib/");
+
+	let path_sb = sb::new();
+	build_path_sb(path, &path_sb);
+
+	sb::append_sb(&final_sb, &path_sb);
+	if fs::exists(sb::merge(&final_sb)) {
+		sb::append_sb(sb, &final_sb);
+		sb::free(&final_sb);
+		sb::free(&path_sb);
 		return;
 	}
+	sb::append(&final_sb, ".ib");
+	if fs::exists(sb::merge(&final_sb)) {
+		sb::append_sb(sb, &final_sb);
+		sb::free(&final_sb);
+		sb::free(&path_sb);
+		return;
+	}
+	// TODO: Add additional paths like .../iblang/lib
+}
+
+
+fn build_path_sb(path: *Path, sb: *sb::StringBuilder) {
 	let length = 0;
 	for let i = 0; i < path.nodes.count; i+=1 {
 		let node: *sv::StringView = vec::get(&path.nodes, i);
@@ -87,8 +115,6 @@ pub fn build(path: *Path, sb: *sb::StringBuilder) {
 	length += path.filename.length;
 
 	let filepath: str = sb::reserve(sb, length + 1);
-	// stdlib::memset(filepath, 0, sizeof(char) * (length + 1));
-	
 	let offset = 0;
 	for let i = 0; i < path.nodes.count; i+=1 {
 		let node: *sv::StringView = vec::get(&path.nodes, i);
@@ -103,9 +129,9 @@ pub fn build(path: *Path, sb: *sb::StringBuilder) {
 		&filepath[offset], path.filename.string,
 		sizeof(char) * path.filename.length
 	);
-	// \0 is applied automaticall
 	filepath[length] = '\0';
 }
+
 
 pub fn to_str(path: *Path): str {
 	let sb = sb::new();

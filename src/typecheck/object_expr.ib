@@ -256,7 +256,7 @@ pub fn typecheck_field_lookup(
 	}
 	let obj_idx = obj_def::get_field_idx(def, field);
 	if obj_idx == obj_def::FIELD_IDX_NONE {
-		err::error(
+		return err::error(
 			context.parent,
 			err::ErrorKind::ObjectFieldNotFound,
 			field_span,

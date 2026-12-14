@@ -12,9 +12,9 @@ Self Hosted version status:
  - [O] LSP (IN PROGRESS)
    - Catches AST errors
  - [X] Snapshot testing
- - [O] Typechecking
+ - [X] Typechecking
  - [X] Stdlib include
- - [ ] Code Gen into C
+ - [X] Code Gen into C
  - [ ] JIT/VM Runner
 
 ### Features to add

@@ -1,0 +1,101 @@
+extern printf(msg: *char, ...)
+
+
+struct Vec2 {
+	x: int,
+	y: int,
+}
+
+struct Rect {
+	topLeft: Vec2,
+	bottomRight: Vec2,
+	colors: int[3],
+}
+
+union MyUnion {
+	a: int,
+	b: char[8],
+}
+
+struct Complex {
+	id: int,
+	payload: MyUnion,
+	flags: bool[4],
+}
+
+enum SmallEnum { A, B, C, }
+enum MidEnum { A, B, C = 70000, }
+enum BigEnum { A, B, C = 4300000000, }
+
+struct Mega {
+	position: Vec2,
+	bounds: Rect,
+	payloads: MyUnion[2],
+	flags: bool[5],
+	code: MyEnum,
+	ptr: *Rect,
+	arr_of_vecs: Vec2[4],
+	nested_union: MyUnion,
+}
+
+struct FixedArray {
+	elems: u8[32],
+	count: u64,
+}
+
+fn main(argc: int, argv: **char): int {
+	"sizeof(int)";
+	sizeof(int);
+	"sizeof(char)";
+	sizeof(char);
+	"sizeof(bool)";
+	sizeof(bool);
+
+	"sizeof(Vec2)";
+	sizeof(Vec2);
+	"sizeof(Rect)";
+	sizeof(Rect);
+	"sizeof(MyUnion)";
+	sizeof(MyUnion);
+	"sizeof(Complex)";
+	sizeof(Complex);
+
+	"sizeof(SmallEnum)";
+	sizeof(SmallEnum);
+	"sizeof(MidEnum)";
+	sizeof(MidEnum);
+	"sizeof(BigEnum)";
+	sizeof(BigEnum);
+
+	"sizeof(int[4])";
+	sizeof(int[4]);
+	"sizeof(Vec2[3])";
+	sizeof(Vec2[3]);
+
+	"sizeof(*int)";
+	sizeof(*int);
+	"sizeof(*Vec2)";
+	sizeof(*Vec2);
+
+	"sizeof(Rect[2])";
+	sizeof(Rect[2]);
+
+	"sizeof(MyUnion[5])";
+	sizeof(MyUnion[5]);
+
+	"sizeof(*MyUnion)";
+	sizeof(*MyUnion);
+
+	"sizeof(FixedArray)";
+	sizeof(FixedArray);
+
+	"sizeof(Mega)";
+	sizeof(Mega);
+	"sizeof(Mega[3])";
+	sizeof(Mega[3]);
+	"sizeof(*Mega)";
+	sizeof(*Mega);
+	"sizeof(*Mega[2])";
+	sizeof(*Mega[2]);
+	return 0;
+}

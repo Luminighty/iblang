@@ -42,7 +42,7 @@ pub fn typecheck(
 	let prev_target_ty = context.target_ty;
 	if context.target_ty != null {
 		context.target_ty = elem_typeident(
-			context, context.target_ty, data.elem_count, context.target_ty_span
+			context, context.target_ty, context.target_ty_span
 		);
 	}
 	for let i = 0; i < data.elem_count; i+=1 {
@@ -147,13 +147,14 @@ pub fn typecheck_index(
 	);
 }
 
-fn elem_typeident(context: *FunctionContext, type: *ty::TypeIdent, elem_count: int, span: int): *ty::TypeIdent {
+fn elem_typeident(context: *FunctionContext, type: *ty::TypeIdent, span: int): *ty::TypeIdent {
 	match type.kind {
 		ty::TypeKind::Array => {
 			let array = type.data.array;
-			if array.dimensions[0] != elem_count {
-				err::array_target_length_mismatched(context.parent, array.dimensions[0], elem_count, span);
-			}
+			// NOTE: These should get reported during vardecl type mismatch
+			// if array.dimensions[0] != elem_count {
+			// 	err::array_target_length_mismatched(context.parent, array.dimensions[0], elem_count, span);
+			// }
 			if array.dimension_length == 1 {
 				return array.parent;
 			}

@@ -1,6 +1,8 @@
 #!/bin/bash
 
-ib -cc_flags="-fsanitize=address,undefined -g -O0 -Wall -Wextra" -e --entry=./src/test.ib --out=./bin/tests
+# ib --entry=./src/test.ib --out=./bin/tests
+ib --cc-flags="-fsanitize=address,undefined -g -O0 -Wall -Wextra" --entry=./src/test.ib --out=./bin/tests
+./bin/tests
 
 
 # ib --entry=./src/main.ib --out=./bin/ib

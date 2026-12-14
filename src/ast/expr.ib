@@ -308,6 +308,28 @@ fn primary(ast: *Ast): int {
 				return error(ast, err::ErrorKind::ArrayNotAllowedInCondition);
 			}
 		}
+		// token::TokenKind::String|
+		// token::TokenKind::Fn    |
+		// token::TokenKind::Bool  |
+		// token::TokenKind::Char  |
+		// token::TokenKind::Int   |
+		// token::TokenKind::Float |
+		// token::TokenKind::U8   |
+		// token::TokenKind::U16  |
+		// token::TokenKind::U32  |
+		// token::TokenKind::U64  |
+		// token::TokenKind::U128 |
+		// token::TokenKind::I8   |
+		// token::TokenKind::I16  |
+		// token::TokenKind::I32  |
+		// token::TokenKind::I64  |
+		// token::TokenKind::I128 |
+		// token::TokenKind::F32  |
+		// token::TokenKind::F64 => {
+		// 	let result = parse_typeident::parse(ast);
+		// 	if !type_res.success { return ERROR; }
+		// }
+
 		_ => {
 			let expr = parse_prefix_op(ast);
 			if expr == ERROR { return error(ast, err::ErrorKind::InvalidPrimary); }
@@ -315,6 +337,7 @@ fn primary(ast: *Ast): int {
 		}
 	}
 }
+
 
 fn parse_array_init(ast: *Ast): int {
 	let span_start = curr_span(ast);

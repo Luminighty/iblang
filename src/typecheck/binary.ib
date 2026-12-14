@@ -224,13 +224,13 @@ fn basic(
 		lhs = cast::implicit(context, lhs, shared_ty, &lhs_res);
 		rhs = cast::implicit(context, rhs, shared_ty, &rhs_res);
 		if !lhs_res || !rhs_res {
-			ty::print(context.nodes, shared_ty);
-			ty::print(context.nodes, lhs_data.ty);
-			ty::print(context.nodes, rhs_data.ty);
-			stdlib::printf("LHS %lu == %lu\n", lhs_data.ty, rhs_data.ty);
+			err::shared_type_mismatch(
+				context.parent,
+				shared_ty,
+				lhs_data.ty, rhs_data.ty,
+				span,
+			);
 		}
-		stdlib::assert(lhs_res, "typecheck::cast LHS found shared_ty, but failed to implicitly cast LHS.");
-		stdlib::assert(rhs_res, "typecheck::cast found shared_ty, but failed to implicitly cast RHS.");
 	}
 
 	let binary = Binary {

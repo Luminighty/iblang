@@ -27,7 +27,7 @@ fn multi_dimensional() {
 
 fn typeidents() {
 	let arr: int[6] = [1, 2, 3, 4, 5, 6];
-	let msg: char[5] = "Hello";
+	let msg: char[6] = "Hello";
 
 	let arr: int[3][2] = [[1, 2], [3, 4], [5, 6]];
 }

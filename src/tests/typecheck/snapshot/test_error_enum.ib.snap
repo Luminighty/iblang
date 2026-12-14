@@ -1,0 +1,106 @@
+Type Error: EnumDuplicateField
+    ---> src/tests/typecheck/test_error_enum.ib:26:2
+    |
+ 26 | 	Move,
+    | 	^^^^
+
+Type Error: EnumFieldWasNotNumber
+    ---> src/tests/typecheck/test_error_enum.ib:33:9
+    |
+ 33 | 	Jump = "test",
+    | 	       ^^^^^^
+
+Type Error: Unknown variant `Gre` for enum `Color`
+    ---> src/tests/typecheck/test_error_enum.ib:12:24
+    |
+ 12 | 		'g' => return Color::Gre;
+    | 		                     ^^^
+
+Type Error: Unknown variant `RED` for enum `Color`
+    ---> src/tests/typecheck/test_error_enum.ib:16:17
+    |
+ 16 | 	let c = Color::RED;
+    | 	               ^^^
+
+Type Error: Path resolved as enum variant, but symbol was not an enum.
+    ---> src/tests/typecheck/test_error_enum.ib:17:15
+    |
+ 17 | 	let c = Foo::bar;
+    | 	             ^^^
+
+Type Error: TypeIdentSkippedName
+    ---> src/tests/typecheck/test_error_enum.ib:18:11
+    |
+ 18 | 	let val: Color::Red = Color::Red;
+    | 	         ^^^^^^^^^^
+
+# MODULE: src/tests/typecheck/test_error_enum.ib
+
+STRUCT : Foo SYMBOL@2[name=Foo,module=0] [SIZE=8,ALIGN=8]
+  .0	bar	: i64
+
+
+ENUM : Color [SIZE=1,ALIGN=1]
+  None = 0
+  Red = 1
+  Green = 2
+  Blue = 3
+
+ENUM : Message [SIZE=1,ALIGN=1]
+  Quit = -1
+  Move = 0
+  Jump = 1
+  Move = 2
+
+ENUM : OtherMessage [SIZE=1,ALIGN=1]
+  Quit = 0
+  Move = 52
+  Jump = 53
+
+
+FN from_char
+    c : u8
+  return: SYMBOL@3[name=Color,module=0]
+  BLOCK
+    MATCH
+      VAR@1 [ident=c,ty=u8]
+      CASE[0]
+        U8(114)
+      THEN
+        RETURN
+          ENUM_VALUE
+            SYMBOL@3[name=Color,module=0]
+              Red	:= 1
+      CASE[1]
+        U8(103)
+      THEN
+        RETURN
+          ERROR
+      CASE[2]
+        U8(98)
+      THEN
+        RETURN
+          ENUM_VALUE
+            SYMBOL@3[name=Color,module=0]
+              Blue	:= 3
+      CASE[3]
+        [DEFAULT]
+      THEN
+        RETURN
+          ENUM_VALUE
+            SYMBOL@3[name=Color,module=0]
+              None	:= 0
+    VAR_DECL LET c@2
+      TYPE: !UNKNOWN!
+      ERROR
+    VAR_DECL LET c@3
+      TYPE: !UNKNOWN!
+      ERROR
+    VAR_DECL LET val@4
+      TYPE: SYMBOL@3[name=Color,module=0]
+      ENUM_VALUE
+        SYMBOL@3[name=Color,module=0]
+          Red	:= 1
+
+
+

@@ -1,0 +1,264 @@
+const stdlib = import "@stdlib"
+
+// https://github.com/munificent/craftinginterpreters/blob/4a840f70f69c6ddd17cfef4f6964f8e1bcd8c3d4/c/table.c
+const MINIMUM_CAPACITY = 1024;
+
+struct EntryMeta {
+	exists: bool,
+	hash: int,
+}
+
+
+pub struct HashMap {
+	count: int, capacity: int,
+	key_size: int, value_size: int,
+	keys: *char, values: *char,
+	
+	entries: *EntryMeta,
+
+	hash_fn: fn(*any): int,
+	eq_fn: fn(*any, *any): bool,
+
+	debug: bool,
+}
+
+
+pub fn new(key_size: int, value_size: int, hash_fn: fn(*any): int, eq_fn: fn(*any, *any): bool): HashMap {
+	key_size = with_alignment(key_size);
+	value_size = with_alignment(value_size);
+	return HashMap {
+		count: 0, capacity: 0,
+		entries: null, keys: null, values: null,
+		key_size, value_size,
+		hash_fn, eq_fn,
+		debug: false,
+	};
+}
+
+
+pub fn find(map: *HashMap, key: *any): *any {
+	stdlib::assert(map.hash_fn != null, "Hashmap::hash_fn uninitialized");
+
+	if map.count == 0 { return null; }
+	let hash_fn = map.hash_fn;
+	let hash = hash_fn(key);
+	let index = find_entry_index(map, key, hash);
+	if map.debug { stdlib::printf("hashmap::hash = %x; index = %d\n", hash, index); }
+	if map.entries[index].exists {
+		return &map.values[map.value_size * index];
+	}
+	return null;
+}
+
+
+pub fn insert(map: *HashMap, key: *any, value: *any): *any {
+	stdlib::assert(map.hash_fn != null, "Hashmap::hash_fn uninitialized");
+
+	if map.count + 1 > map.capacity * 0.75 { expand(map); }
+
+	let hash_fn = map.hash_fn;
+	let hash = hash_fn(key);
+	let index = find_entry_index(map, key, hash);
+
+	if map.debug { stdlib::printf("hashmap::hash = %x; index = %d\n", hash, index); }
+
+	let map_value = &map.values[map.value_size * index];
+	let map_key = &map.keys[map.key_size * index];
+
+	if !map.entries[index].exists {
+		map.count += 1;
+		map.entries[index].exists = true;
+		map.entries[index].hash = hash;
+		stdlib::memcpy(
+			map_key,
+			key,
+			map.key_size
+		);
+	}
+
+	stdlib::memcpy(
+		map_value,
+		value,
+		map.value_size
+	);
+	return map_value;
+}
+
+
+pub fn find_or_insert(map: *HashMap, key: *any): *any {
+	stdlib::assert(map.hash_fn != null, "Hashmap::hash_fn uninitialized");
+
+	if map.count + 1 > map.capacity * 0.75 { expand(map); }
+
+	let hash_fn = map.hash_fn;
+	let hash = hash_fn(key);
+	let index = find_entry_index(map, key, hash);
+
+	if map.debug { stdlib::printf("hashmap::hash = %x; index = %d\n", hash, index); }
+	if map.entries[index].exists {
+		return &map.values[map.value_size * index];
+	}
+	map.count += 1;
+
+	let map_value = &map.values[map.value_size * index];
+	let map_key = &map.keys[map.key_size * index];
+	map.entries[index].exists = true;
+	map.entries[index].hash = hash;
+	stdlib::memset(
+		map_value,
+		0,
+		map.value_size
+	);
+	stdlib::memcpy(
+		map_key,
+		key,
+		map.key_size
+	);
+	return map_value;
+}
+
+
+pub fn free(map: *HashMap) {
+	map.count = 0;
+	map.capacity = 0;
+
+	stdlib::free(map.keys);
+	stdlib::free(map.values);
+	stdlib::free(map.entries);
+
+	map.keys = null;
+	map.values = null;
+	map.entries = null;
+}
+
+
+fn find_entry_index(map: *HashMap, key: *any, hash: int): int {
+	stdlib::assert(map.capacity > 0, "Hashmap::capacity was empty in find_entry_index!");
+	let index = ((hash % map.capacity) + map.capacity) % map.capacity;
+	let eq_fn = map.eq_fn;
+	loop {
+		if map.debug { stdlib::printf("hashmap::find_entry %d\n", index); }
+		let entry = &map.entries[index];
+		if !entry.exists { return index; }
+		if entry.hash == hash {
+			if eq_fn(key, &map.keys[map.key_size * index]) {
+				return index;
+			}
+		}
+		index = (index + 1) % map.capacity;
+	}
+	// NOTE: Compiler Bug :(
+	//  We should not require this return call
+	return 0;
+}
+
+
+fn expand(map: *HashMap) {
+	let new_capacity = map.capacity * 2;
+	if new_capacity < MINIMUM_CAPACITY { new_capacity = MINIMUM_CAPACITY; }
+	if map.debug { stdlib::printf("hashmap::expand new capacity: %d\n", new_capacity); }
+
+	let entries: *EntryMeta = stdlib::malloc(sizeof(EntryMeta) * new_capacity);
+	let keys: *char = stdlib::malloc(map.key_size * new_capacity);
+	let values: *char = stdlib::malloc(map.value_size * new_capacity);
+	stdlib::memset(entries, 0, sizeof(EntryMeta) * new_capacity);
+	stdlib::memset(keys, 0, map.key_size * new_capacity);
+	stdlib::memset(values, 0, map.value_size * new_capacity);
+
+	let old_entries = map.entries;
+	let old_keys = map.keys;
+	let old_values = map.values;
+	let old_capacity = map.capacity;
+
+	map.capacity = new_capacity;
+	map.entries = entries;
+	map.keys = keys;
+	map.values = values;
+	map.count = 0;
+
+	for let i = 0; i < old_capacity; i += 1 {
+		if !old_entries[i].exists { continue; }
+
+		let old_key = &old_keys[map.key_size * i];
+		let old_val = &old_values[map.value_size * i];
+
+		let hash = old_entries[i].hash;
+		let index = find_next_empty_slot_index(entries, new_capacity, hash);
+
+		entries[index].exists = true;
+		entries[index].hash = hash;
+		stdlib::memcpy(
+			&map.keys[map.key_size * index],
+			old_key,
+			map.key_size
+		);
+		stdlib::memcpy(
+			&map.values[map.value_size * index],
+			old_val,
+			map.value_size
+		);
+		map.count += 1;
+	}
+	if old_entries != null { stdlib::free(old_entries); }
+	if old_keys != null { stdlib::free(old_keys); }
+	if old_values != null { stdlib::free(old_values); }
+	// map.capacity = new_capacity;
+	// map.entries = entries;
+	// map.keys = keys;
+	// map.values = values;
+}
+
+
+fn find_next_empty_slot_index(entries: *EntryMeta, capacity: int, hash: int): int {
+	let index = ((hash % capacity) + capacity) % capacity;
+	while entries[index].exists {
+		index = (index + 1) % capacity;
+	}
+	return index;
+}
+
+
+pub struct HashMapIter {
+	map: *HashMap,
+	index: int,
+	key: *any,
+	value: *any,
+}
+
+
+pub fn iter(map: *HashMap): HashMapIter {
+	let iter = HashMapIter {
+		map, index: -1,
+		key: null, value: null,
+	};
+	next(&iter);
+	return iter;
+}
+
+
+pub fn has_next(iter: *HashMapIter): bool {
+	return iter.index < iter.map.capacity;
+}
+
+
+pub fn next(iter: *HashMapIter) {
+	loop {
+		iter.index += 1;
+		if !has_next(iter) {
+			return;
+		}
+		if iter.map.entries[iter.index].exists {
+			iter.value = &iter.map.values[iter.map.value_size * iter.index];
+			iter.key = &iter.map.keys[iter.map.key_size * iter.index];
+			return;
+		}
+	}
+}
+
+
+fn with_alignment(size: int): int {
+	let rem = size % 8;
+	if rem == 0 { return size; }
+	return size + (8 - rem);
+}
+

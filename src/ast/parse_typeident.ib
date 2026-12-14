@@ -232,25 +232,25 @@ fn parse_atomic_typeident(ast: *Ast, result: *TypeIdentResult) {
 	result.span = curr_span(ast);
 	let types = &ast.module.type_idents;
 	match curr(ast) {
-	token::TokenKind::Bool => { result.type = ty::atomic(types, ty::AtomicType::Bool); }
-	token::TokenKind::Char => {   result.type = ty::atomic(types, ty::AtomicType::U8); }
-	token::TokenKind::Int => {   result.type = ty::atomic(types, ty::AtomicType::I64); }
-	token::TokenKind::Float => { result.type = ty::atomic(types, ty::AtomicType::F64); }
+	token::TokenKind::Bool => { result.type = ty::atomic(types, ty::AtomicType::Bool);}
+	token::TokenKind::Char => { result.type = ty::atomic(types, ty::AtomicType::U8);  }
+	token::TokenKind::Int =>  { result.type = ty::atomic(types, ty::AtomicType::I64); }
+	token::TokenKind::Float =>{ result.type = ty::atomic(types, ty::AtomicType::F64); }
 
-	token::TokenKind::U8   => {  result.type = ty::atomic(types, ty::AtomicType::U8); }
+	token::TokenKind::U8   => { result.type = ty::atomic(types, ty::AtomicType::U8);  }
 	token::TokenKind::U16  => { result.type = ty::atomic(types, ty::AtomicType::U16); }
 	token::TokenKind::U32  => { result.type = ty::atomic(types, ty::AtomicType::U32); }
 	token::TokenKind::U64  => { result.type = ty::atomic(types, ty::AtomicType::U64); }
-	token::TokenKind::U128 => {result.type = ty::atomic(types, ty::AtomicType::U128); }
+	token::TokenKind::U128 => { result.type = ty::atomic(types, ty::AtomicType::U128);}
 
-	token::TokenKind::I8  => {   result.type = ty::atomic(types, ty::AtomicType::I8); }
-	token::TokenKind::I16 => {  result.type = ty::atomic(types, ty::AtomicType::I16); }
-	token::TokenKind::I32 => {  result.type = ty::atomic(types, ty::AtomicType::I32); }
-	token::TokenKind::I64 => {  result.type = ty::atomic(types, ty::AtomicType::I64); }
-	token::TokenKind::I128 => {result.type = ty::atomic(types, ty::AtomicType::I128); }
+	token::TokenKind::I8  => { result.type = ty::atomic(types, ty::AtomicType::I8);   }
+	token::TokenKind::I16 => { result.type = ty::atomic(types, ty::AtomicType::I16);  }
+	token::TokenKind::I32 => { result.type = ty::atomic(types, ty::AtomicType::I32);  }
+	token::TokenKind::I64 => { result.type = ty::atomic(types, ty::AtomicType::I64);  }
+	token::TokenKind::I128 =>{ result.type = ty::atomic(types, ty::AtomicType::I128); }
 
-	token::TokenKind::F32 => {  result.type = ty::atomic(types, ty::AtomicType::F32); }
-	token::TokenKind::F64 => {  result.type = ty::atomic(types, ty::AtomicType::F64); }
+	token::TokenKind::F32 => { result.type = ty::atomic(types, ty::AtomicType::F32); }
+	token::TokenKind::F64 => { result.type = ty::atomic(types, ty::AtomicType::F64); }
 	token::TokenKind::EOF => {
 		error(ast, err::ErrorKind::MissingTypeIdent);
 		result.success = false;

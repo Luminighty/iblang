@@ -47,12 +47,10 @@ pub fn vardecl(context: *FunctionContext, data: *statement::VarDeclaration) {
 
 pub fn _break(context: *FunctionContext) {
 	indent(context);
-
-	indent(context);
 	sb::append(&context.parent.sb, "goto ");
 	top_loop_label(context);
+	comment_inline(context.parent, "break");
 	semicolon(context);
-	comment(context.parent, "break;");
 }
 
 
@@ -87,8 +85,8 @@ pub fn _if(context: *FunctionContext, data: *statement::IfData) {
 		indent(context);
 		sb::append_char(&context.parent.sb, '}');
 		sb::append(&context.parent.sb, " else ");
-		context.disable_next_indent = true;
 		if nodekind(context, data.otherwise) == node::NodeKind::If {
+			context.disable_next_indent = true;
 			codegen(context, data.otherwise);
 		} else {
 			sb::append(&context.parent.sb, "{\n");
@@ -115,10 +113,10 @@ pub fn _match(context: *FunctionContext, data: *statement_match::MatchData) {
 		if data.cases[i].has_default {
 			had_default = true;
 			indent(context);
-			sb::append(&context.parent.sb, "default:\n");
+			sb::append(&context.parent.sb, "default:");
 		}
 		for let j = 0; j < data.cases[i].cond_count; j+=1 {
-			if j > 0 { sb::append_char(&context.parent.sb, '\n'); }
+			if j > 0 || had_default { sb::append_char(&context.parent.sb, '\n'); }
 			indent(context);
 			sb::append(&context.parent.sb, "case ");
 			codegen(context, data.cases[i].conds[j]);
@@ -165,6 +163,7 @@ pub fn _loop(context: *FunctionContext, data: *statement::LoopData) {
 
 	sb::append(&context.parent.sb, ") {\n");
 	codegen(context, data.body);
+	indent(context);
 	sb::append(&context.parent.sb, "}\n");
 	
 	pop_loop(context, loop_id);

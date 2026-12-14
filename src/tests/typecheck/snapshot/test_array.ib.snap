@@ -126,7 +126,7 @@ FN typeidents
         I64(5)
         I64(6)
     VAR_DECL LET msg@2
-      TYPE: ARR(u8[5])
+      TYPE: ARR(u8[6])
       STR("Hello")
     VAR_DECL LET arr@3
       TYPE: ARR(i64[3][2])

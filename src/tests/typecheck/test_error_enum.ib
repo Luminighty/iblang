@@ -1,0 +1,35 @@
+pub enum Color {
+	None, Red, Green, Blue,
+}
+
+struct Foo {
+	bar: int,
+}
+
+pub fn from_char(c: char): Color {
+	match c {
+		'r' => return Color::Red;
+		'g' => return Color::Gre;
+		'b' => return Color::Blue;
+		_   => return Color::None;
+	}
+	let c = Color::RED;
+	let c = Foo::bar;
+	let val: Color::Red = Color::Red;
+}
+
+
+pub enum Message {
+	Quit = -1,
+	Move,
+	Jump,
+	Move,
+}
+
+
+pub enum OtherMessage {
+	Quit,
+	Move = 52.3,
+	Jump = "test",
+}
+

@@ -151,14 +151,22 @@ fn cast_method(
 		return try_cast_function(&from.data.function, &into.data.function, is_explicit, res_ok);
 	}
 
-	// NOTE: I think this was just a quirk in the rust version, as I was storing Ptr(Funcs)
-	// let has_fn = from.kind == ty::TypeKind::Function || into.kind == ty::TypeKind::Function;
-	// let has_ptr = from.kind == ty::TypeKind::Pointer || into.kind == ty::TypeKind::Pointer;
+	// NOTE: Functions to anyptrs are useful in cases of hash_fn == null, but anything else is kinda sketchy
+	let has_fn = from.kind == ty::TypeKind::Function || into.kind == ty::TypeKind::Function;
+	let has_anyptr = (from.kind == ty::TypeKind::Pointer && from.data.pointer == null) ||
+	                 (into.kind == ty::TypeKind::Pointer && into.data.pointer == null);
+	if has_fn && has_anyptr {
+		return CastMethod::Keep;
+	}
 
 	let is_from_enum = ty::is_enum(from);
 	let is_into_enum = ty::is_enum(into);
 	if is_from_enum || is_into_enum {
-		return try_cast_enum(from, is_from_enum, into, is_into_enum, is_explicit, res_ok);
+		return try_cast_enum(
+			from, is_from_enum,
+			into, is_into_enum,
+			is_explicit, res_ok
+		);
 	}
 
 	if from.kind == ty::TypeKind::Array && into.kind == ty::TypeKind::Pointer {
@@ -263,7 +271,7 @@ pub fn try_cast_function(from: *ty::FunctionType, into: *ty::FunctionType, _is_e
 }
 
 
-pub fn try_cast_atomic(from: ty::AtomicType, into: ty::AtomicType, is_explicit: bool, res_ok: *bool): CastMethod {
+pub fn try_cast_atomic(from: ty::AtomicType, into: ty::AtomicType, _is_explicit: bool, res_ok: *bool): CastMethod {
 	if from == into { return CastMethod::Keep; }
 	// NOTE: You may not convert between numbers and bool
 	// TODO: Maybe allow explicit bool -> int or int to bool
@@ -293,13 +301,13 @@ pub fn try_cast_atomic(from: ty::AtomicType, into: ty::AtomicType, is_explicit: 
 		// *res_ok = false;
 		// return CAST_INVALID;
 	} else {
-		// NOTE: i32 -> u32 needs to be explicit
-		let has_uint = is_uint(from) || is_uint(into);
-		let has_sint = is_sint(from) || is_sint(into);
-		if has_uint && has_sint && !is_explicit {
-			*res_ok = false;
-			return CAST_INVALID;
-		}
+		// TODO: i32 -> u32 needs to be explicit
+		// let has_uint = is_uint(from) || is_uint(into);
+		// let has_sint = is_sint(from) || is_sint(into);
+		// if has_uint && has_sint && !is_explicit {
+		// 	*res_ok = false;
+		// 	return CAST_INVALID;
+		// }
 		return CastMethod::Keep;
 	}
 }
@@ -399,6 +407,59 @@ fn atomic_bits(atomic: ty::AtomicType): int {
 		ty::AtomicType::F32 => return 32;
 		ty::AtomicType::F64 => return 64;
 	}
+}
+
+// TODO: Can default promotion fail? Maybe if I pass a type instead of a value/ptr?
+pub fn default_promotion(context: *FunctionContext, expr: int): int {
+	if expr == node::ERROR { return node::ERROR; }
+	if expr == node::NONE { return node::NONE; }
+	let expr_data = node::get(context.nodes, expr);
+	let span = expr_data.span;
+	let from = expr_data.ty;
+	let method = CastMethod::Keep;
+	let into = null;
+	match from.kind {
+		ty::TypeKind::Atomic => match from.data.atomic {
+			ty::AtomicType::U32  |
+			ty::AtomicType::U64  |
+			ty::AtomicType::U128 |
+			ty::AtomicType::I32  |
+			ty::AtomicType::I64  |
+			ty::AtomicType::I128 |
+			ty::AtomicType::F64
+				=>  return expr;
+			ty::AtomicType::Bool |
+			ty::AtomicType::U8   |
+			ty::AtomicType::U16 => {
+				into = ty::atomic(&context.parent.typeidents, ty::AtomicType::U32);
+				method = CastMethod::Extend;
+			}
+			ty::AtomicType::I8  |
+			ty::AtomicType::I16 => {
+				into = ty::atomic(&context.parent.typeidents, ty::AtomicType::I32);
+				method = CastMethod::Extend;
+			}
+			ty::AtomicType::F32 => {
+				into = ty::atomic(&context.parent.typeidents, ty::AtomicType::F64);
+				method = CastMethod::Extend;
+			}
+		}
+		ty::TypeKind::Pointer  => return expr;
+		ty::TypeKind::Array    => {
+			into = ty::pointer(&context.parent.typeidents, from.data.array.parent);
+			method = CastMethod::ArrayDecay;
+		}
+		ty::TypeKind::Compound => utils::todo("Compound default promotion"),
+		ty::TypeKind::Function => utils::todo("Function default promotion"),
+	}
+	let cast = Cast {
+		expr, into, method,
+	};
+	return node::push(
+		context.nodes,
+		node::NodeKind::Cast,
+		into, node::NodeData { cast }, span,
+	);
 }
 
 

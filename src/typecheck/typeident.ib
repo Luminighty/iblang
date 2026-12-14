@@ -188,12 +188,13 @@ fn typecheck_array(context: *TypecheckContext, module: int, type: *ast_ty::TypeI
 	let dimension_length = a.dimension_length;
 
         let fn_context = function::create_fn_context(context, module);
+	let errored = false;
 	for let i = 0; i < dimension_length; i+=1 {
 		let node_res = node::typecheck(&fn_context, a.dimensions[i]);
 		let node = node_res.node;
-		if node == node::ERROR { return null; }
+		if node == node::ERROR { errored = true; break; }
 		let result = const_eval::eval(&fn_context, node);
-		if !result.success { return null; }
+		if !result.success { errored = true; break; }
 		stdlib::assert(node != node::ERROR, "Node was error!");
 		stdlib::assert(result.success, "ConstEval was not successfull!");
 
@@ -205,13 +206,17 @@ fn typecheck_array(context: *TypecheckContext, module: int, type: *ast_ty::TypeI
 				err::ErrorKind::TypeIdentArrayDimensionWasNotInt,
 				span
 			);
-			return null;
+			errored = true;
+			break;
 		}
 		stdlib::assert(is_ok, "literal::into_int failed");
 		let dimension: *int = workstack::push(&context.workstack, sizeof(int));
 		*dimension = literal_val;
 	}
 	function::free_fn_context(&fn_context);
+	if errored {
+		return null;
+	}
 	let dimensions: *int = workstack::pop_n(&context.workstack, sizeof(int), dimension_length);
 	let ty  = TypeIdent {};
 	ty.kind = TypeKind::Array;
@@ -473,7 +478,7 @@ fn ast_atomicty_into_ty(from: ast_ty::AtomicType): AtomicType {
 pub fn flowtype_eq(lhs: FlowType, rhs: FlowType): bool {
 	return lhs.kind == rhs.kind && lhs.type == rhs.type;
 }
-pub fn print(nodes: *node::Nodes, type: *TypeIdent) {
+pub fn print(_nodes: *node::Nodes, type: *TypeIdent) {
 	let sb = sb::new();
 	debug(&sb, type, 0);
 	stdlib::puts(sb::merge(&sb));
@@ -487,8 +492,8 @@ pub fn debug(
 	depth: int
 ) {
 	if type == null {
-			sb::append(sb, "!UNKNOWN!");
-			return;
+		sb::append(sb, "!UNKNOWN!");
+		return;
 	}
 	match type.kind {
 	TypeKind::Atomic =>   debug_atomic(sb, type.data.atomic),
@@ -553,6 +558,74 @@ fn debug_atomic(sb: *sb::StringBuilder, atomic: AtomicType) {
 	AtomicType::I128 =>sb::append(sb, "i128"),
 	AtomicType::F32 => sb::append(sb, "f32"),
 	AtomicType::F64 => sb::append(sb, "f64"),
+	}
+}
+
+
+
+
+pub fn pretty_print(
+	sb: *sb::StringBuilder,
+	type: *TypeIdent,
+) {
+	if type == null {
+		sb::append(sb, "???");
+		return;
+	}
+	match type.kind {
+	TypeKind::Atomic => {
+		match type.data.atomic {
+			AtomicType::Bool =>sb::append(sb, "bool"),
+			AtomicType::U8 =>  sb::append(sb, "u8"),
+			AtomicType::U16 => sb::append(sb, "u16"),
+			AtomicType::U32 => sb::append(sb, "u32"),
+			AtomicType::U64 => sb::append(sb, "u64"),
+			AtomicType::U128 =>sb::append(sb, "u128"),
+			AtomicType::I8 =>  sb::append(sb, "i8"),
+			AtomicType::I16 => sb::append(sb, "i16"),
+			AtomicType::I32 => sb::append(sb, "i32"),
+			AtomicType::I64 => sb::append(sb, "i64"),
+			AtomicType::I128 =>sb::append(sb, "i128"),
+			AtomicType::F32 => sb::append(sb, "f32"),
+			AtomicType::F64 => sb::append(sb, "f64"),
+		}
+	}
+	TypeKind::Pointer =>  {
+		if type.data.pointer == null {
+			sb::append(sb, "*any");
+		} else {
+			sb::append(sb, "*");
+			pretty_print(sb, type.data.pointer);
+		}
+	}
+	// TODO: Maybe I should preserve the path for this
+	TypeKind::Compound => sb::append(sb, symbol::name(type.data.compound)),
+	TypeKind::Array =>    {
+		pretty_print(sb, type.data.array.parent);
+		for let i = 0; i < type.data.array.dimension_length; i+=1 {
+			sb::append_char(sb, '[');
+			sb::append_number(sb, type.data.array.dimensions[i]);
+			sb::append_char(sb, ']');
+		}
+	}
+	TypeKind::Function => {
+		let fn_type = &type.data.function;
+		sb::append(sb, "fn(");
+		for let i = 0; i < fn_type.args_length; i+=1 {
+			if i > 0 { sb::append(sb, ", "); }
+			pretty_print(sb, fn_type.args[i]);
+		}
+		if fn_type.has_varargs {
+			if fn_type.args_length > 0 { sb::append(sb, ", "); }
+			sb::append(sb, "...");
+		}
+		sb::append(sb, "): ");
+		match fn_type.return_ty.kind {
+			FlowTypeKind::Some => pretty_print(sb, fn_type.return_ty.type),
+			FlowTypeKind::Void => sb::append(sb, "void"),
+			FlowTypeKind::Never => sb::append(sb, "!"),
+		}
+	}
 	}
 }
 

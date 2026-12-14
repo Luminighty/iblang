@@ -2,7 +2,7 @@
 - [ ] BUG: Pointer error
     - [ ] Prevent &/* unary ops with literals(non-addressable things)
           This can be fixed with L/RValues I think?
-    - [?] Lvalues/Rvalues
+    - [ ] Lvalues/Rvalues
 - [ ] Clean up all TODO items
 - [X] Add support for binary/hexa numbers
 - [ ] ""Default Promotions"" (used for varargs casts)
@@ -14,6 +14,14 @@
     - [O] Arrays
     - [O] Multi-dimensional array
     - [O] Array Decay
+- [ ] Codegen Tests
+    - [ ] Test runner
+        Run whole compilation
+        Execute
+        Compare outputs
+    - [ ] Rust Tests
+- [ ]
+   `foo.non_existent_field.length as int` segfaults (or any other casting of error values)
 
 
 ## Improvements
@@ -21,11 +29,9 @@
     (Rust version does not have it, but would be SO nice (symbol::symbol::Symbol vs symbols::add|symbol::Symbol ))
     Also `pub const NodeIdx = int;`
     Maybe `pub use NodeIdx = int;` would be easier to parse though? It's hard to say
-- [ ] keyword as identifier
+- [?] keyword as identifier
     - [ ] allows for things like let if = abc;
     - [ ] Update consume_ident to convert keywords into their identifiers 
-- [ ] consume varargs
-    - [ ] I can pass varargs to extern fns (`printf`), but I cannot read it from my own code
 - [ ] Improve Error reporting
     - [ ] Maybe support multiple spans
     - [ ] Custom messages based on context
@@ -37,6 +43,10 @@
     - [ ] Binary
     - [ ] Array
     - [ ] ObjectInit
+- [ ] consume varargs
+    - [ ] I can pass varargs to extern fns (`printf`), but I cannot read it from my own code
+        Potentially box them in a `struct Any { type: Type, value: *any }` once supported
+        Maybe I could support "by literal" passing first (ptr, number, float only first)
 
 ## Low prio
 - [X] TreeSitter Fixes

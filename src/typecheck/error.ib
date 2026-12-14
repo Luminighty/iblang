@@ -9,6 +9,8 @@ const sb = import "../utils/stringbuilder.ib"
 
 import "./mod.ib"
 const node = import "./node.ib"
+const ty = import "./typeident.ib"
+const enums = import "./enums.ib"
 
 pub enum ErrorKind {
 	UnknownError,
@@ -82,7 +84,6 @@ pub enum ErrorKind {
 	MatchMissingDefaultCase,
 
 	// Statements
-	VarDeclTypeMismatch,
 	VarDeclValueFlowWasNotSome,
 	IfCondNotBool,
 	LoopCondNotBool,
@@ -112,24 +113,40 @@ pub fn error(context: *TypecheckContext, kind: ErrorKind, span: int): int {
 	return node::ERROR;
 }
 
-// TODO: Remove these two, and update vardecltypemismatch to accept expected/got types
-pub fn array_target_length_mismatched(context: *TypecheckContext, expected: int, got: int, span: int) {
+pub fn undefined_enum_variant(context: *TypecheckContext, enum_def: *enums::EnumDef, field: str, span: int): int {
 	let sb = &context.err_builder;
-	sb::append(sb, "ArrTargetLength Mismatched expected length was ");
-	sb::append_number(sb, expected);
-	sb::append(sb, " but got ");
-	sb::append_number(sb, got);
+	sb::append(sb, "Unknown variant `");
+	sb::append(sb, field);
+	sb::append(sb, "` for enum `");
+	sb::append(sb, enum_def.name);
+	sb::append_char(sb, '`');
+	_error(context, span);
+	return node::ERROR;
+}
+
+pub fn vardecl_type_mismatch(context: *TypecheckContext, expected: *ty::TypeIdent, got: *ty::TypeIdent, span: int) {
+	let sb = &context.err_builder;
+	sb::append(sb, "Variable declaration type mismatched. Expected `");
+	ty::pretty_print(sb, expected);
+	sb::append(sb, "` but got `");
+	ty::pretty_print(sb, got);
+	sb::append_char(sb, '`');
 	_error(context, span);
 }
 
-pub fn string_target_arr_length_mismatched(context: *TypecheckContext, expected: int, got: int, span: int) {
+pub fn shared_type_mismatch(context: *TypecheckContext, shared: *ty::TypeIdent, lhs: *ty::TypeIdent, rhs: *ty::TypeIdent, span: int) {
 	let sb = &context.err_builder;
-	sb::append(sb, "StringTargetArrLengthNotEqual expected length was ");
-	sb::append_number(sb, expected);
-	sb::append(sb, " but got ");
-	sb::append_number(sb, got);
+	sb::append(sb, "Shared type found but mismatched. Shared `");
+	ty::pretty_print(sb, shared);
+	sb::append(sb, "` but got `");
+	ty::pretty_print(sb, lhs);
+	sb::append(sb, "` and `");
+	ty::pretty_print(sb, rhs);
+	sb::append_char(sb, '`');
 	_error(context, span);
+
 }
+
 pub fn object_missing_field(context: *TypecheckContext, field: str, span: int) {
 	let sb = &context.err_builder;
 	sb::append(sb, "Missing field: ");
@@ -180,7 +197,6 @@ fn _warn(context: *TypecheckContext, span: int) {
 fn append_message(sb: *sb::StringBuilder, error: ErrorKind) {
 	match error {
 	ErrorKind::VariableNotFound => sb::append(sb, "VariableNotFound"),
-	ErrorKind::VarDeclTypeMismatch => sb::append(sb, "VarDeclTypeMismatch"),
 	ErrorKind::VarDeclValueFlowWasNotSome => sb::append(sb, "VarDeclValueFlowWasNotSome"),
 	ErrorKind::IfCondNotBool => sb::append(sb, "IfCondNotBool"),
 	ErrorKind::LoopCondNotBool => sb::append(sb, "LoopCondNotBool"),
@@ -256,8 +272,6 @@ fn append_message(sb: *sb::StringBuilder, error: ErrorKind) {
 	ErrorKind::IdentFoundMultiplePrivate => sb::append(sb, "IdentFoundMultiplePrivate"),
 
 	ErrorKind::StringTargetWasMultiDimensional => sb::append(sb, "StringTargetWasMultiDimensional"),
-
-
 	}
 }
 

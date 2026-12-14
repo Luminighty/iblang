@@ -197,11 +197,21 @@ fn into_typeident(context: *function::FunctionContext, data: Literal, span: int)
 					let array = context.target_ty.data.array;
 					if array.dimension_length != 1 {
 						err::error(context.parent, err::ErrorKind::StringTargetWasMultiDimensional, span);
-					} else if array.dimensions[0] != stdlib::strlen(data.value.string) {
-						err::string_target_arr_length_mismatched(context.parent, array.dimensions[0], stdlib::strlen(data.value.string), span);
-					} else {
-						return context.target_ty;
 					}
+					// NOTE: This gets caught during vardeclmismatch
+					// if array.dimensions[0] != stdlib::strlen(data.value.string) {
+					// 	err::string_target_arr_length_mismatched(
+					// 		context.parent, array.dimensions[0], 
+					// 		stdlib::strlen(data.value.string), 
+					// 		span
+					// 	);
+					// }
+					let len = (stdlib::strlen(data.value.string) + 1) as int;
+					return ty::into_array(
+						&context.parent.typeidents,
+						ty::atomic(&context.parent.typeidents, ty::AtomicType::U8),
+						&len, 1
+					);
 				}
 			}
 			return ty::pointer(
