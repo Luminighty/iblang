@@ -56,6 +56,8 @@ pub fn codegen(context: *FunctionContext, node: int) {
 	let n = node::get(&context.module.nodes, node);
 	match n.kind {
 		node::NodeKind::None => {}
+		node::NodeKind::TypeIdent =>
+			utils::todo("Codegen TypeIdent");
 
 		// Expr
 		node::NodeKind::Literal  =>
@@ -124,6 +126,8 @@ pub fn is_expr(context: *FunctionContext, node: int): bool {
 	let n = node::get(&context.module.nodes, node);
 	match n.kind {
 		node::NodeKind::None => {}
+		// TODO: Are you sure this should be one?
+		node::NodeKind::TypeIdent => return true;
 
 		// Expr
 		node::NodeKind::Literal  |

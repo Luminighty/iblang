@@ -52,6 +52,8 @@ pub enum NodeKind {
 	Break, Continue, Return,
 	If, Match,
 	Loop, For,
+
+	TypeIdent,
 }
 
 pub union NodeData {
@@ -84,6 +86,8 @@ pub union NodeData {
 	for_data: *statement::ForData,
 	match_data: statement_match::MatchData,
 	loop_data: statement::LoopData,
+
+	typeident: *ty::TypeIdent,
 }
 
 
@@ -146,6 +150,9 @@ pub fn typecheck(context: *FunctionContext, node: int): NodeResult {
 	ast_node::NodeKind::Match      => return statement_match::typecheck(context, node.data.match_data, node.span);
 	ast_node::NodeKind::Loop       => return statement::typecheck_loop(context, node.data.loop_data, node.span);
 	ast_node::NodeKind::For        => return statement::typecheck_for(context, node.data.for_data, node.span);
+
+	ast_node::NodeKind::TypeIdent  => 
+		return some(ty::typecheck_expr(context, node.data.typeident.type, node.span));
 	}
 }
 
@@ -294,6 +301,11 @@ pub fn debug(sb: *sb::StringBuilder, nodes: *Nodes, node: int, depth: int) {
 		NodeKind::EnumValue => expr::debug_enum_val(sb, nodes, data, depth),
 		NodeKind::Load => expr::debug_load(sb, nodes, data, depth),
 		NodeKind::ObjectCopy => expr::debug_object_copy(sb, nodes, data, depth),
+		NodeKind::TypeIdent => {
+			sb::repeat(sb, "  ", depth);
+			ty::debug(sb, *(data as **ty::TypeIdent), depth);
+			sb::append(sb, "\n");
+		}
 		// NodeKind::SizeOf => expr::debug_sizeof(sb, nodes, data),
 
 		// Statements

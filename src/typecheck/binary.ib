@@ -218,6 +218,13 @@ fn basic(
 		);
 		// NOTE: Fallback type
 		shared_ty = lhs_data.ty;
+		// TODO: Limit pointers arithmethic
+	} else if shared_ty.kind != ty::TypeKind::Atomic && shared_ty.kind != ty::TypeKind::Pointer {
+		err::error(
+			context.parent,
+			err::ErrorKind::BinaryAtomicExpected,
+			span,
+		);
 	} else {
 		let lhs_res = false;
 		let rhs_res = false;

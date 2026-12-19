@@ -10,7 +10,7 @@ STRUCT : Player SYMBOL@6[name=Player,module=0] [SIZE=32,ALIGN=8]
   .24	status	: SYMBOL@7[name=Status,module=0]
 
 
-ENUM : Status [SIZE=1,ALIGN=1]
+ENUM : Status [SIZE=4,ALIGN=4]
   Idle = 0
   Move = 1
   Mine = 2

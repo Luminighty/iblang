@@ -32,7 +32,7 @@ struct Mega {
 	bounds: Rect,
 	payloads: MyUnion[2],
 	flags: bool[5],
-	code: MyEnum,
+	code: SmallEnum,
 	ptr: *Rect,
 	arr_of_vecs: Vec2[4],
 	nested_union: MyUnion,

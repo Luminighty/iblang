@@ -1,13 +1,13 @@
 # MODULE: src/tests/typecheck/test_enum.ib
 
-ENUM : NodeKind [SIZE=2,ALIGN=2]
+ENUM : NodeKind [SIZE=4,ALIGN=4]
   None = 0
   Block = 10
   Binary = 11
   Unary = 12
   Variable = 270
 
-ENUM : Message [SIZE=1,ALIGN=1]
+ENUM : Message [SIZE=4,ALIGN=4]
   Quit = -1
   Move = 0
   Jump = 1
@@ -70,7 +70,7 @@ FN test_cast
         CAST_INTO u8
     VAR_DECL LET m@3
       TYPE: i32
-      CAST Method: Extend
+      CAST Method: Keep
         ENUM_VALUE
           SYMBOL@4[name=NodeKind,module=0]
             Variable	:= 270

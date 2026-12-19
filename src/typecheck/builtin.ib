@@ -1,0 +1,41 @@
+import "./mod.ib"
+const vec = import "../utils/vec.ib"
+const symbol = import "../symbol/mod.ib"
+const ty = import "./typeident.ib"
+const module = import "./module.ib"
+const object_def = import "./object_def.ib"
+
+
+pub let MODULE = 0;
+
+pub fn create(context: *TypecheckContext) {
+	MODULE = symbol::insert_module("$builtin");
+	let module: *module::Module = vec::push(context.modules);
+	module.file = "$builtin";
+	module.uid = MODULE;
+	type_struct(context);
+}
+
+
+pub let type_ty: *ty::TypeIdent = null;
+let type_def = object_def::ObjectDef {
+	name: "type", span: 0, symbol: symbol::UID {},
+	field_count: 0, fields: null,
+	align: 1, size: 1,
+};
+fn type_struct(context: *TypecheckContext) {
+	let symbol = symbol::insert(
+		MODULE, type_def.name,
+		true, true,
+		symbol::symbol::SymbolKind::Struct,
+		type_def.span,
+	);
+	// start_typechecking(context, symbol);
+	type_def.symbol = symbol;
+	type_ty = ty::compound(&context.typeidents, type_def.symbol);
+	let deep = symbol::symbol::DeepInfo { object_def: &type_def };
+	symbol::attach_deep(type_def.symbol, deep);
+	symbol::set_stage(symbol, symbol::symbol::SymbolStage::Typechecked);
+	// finish_typechecking(context, symbol);
+}
+

@@ -1,0 +1,30 @@
+struct Vec2 { x: int, y: int }
+
+// TODO: Const finding
+// const V2 = Vec2;
+// const V2Ptr = *Vec2;
+// const V2PtrPtr = **Vec2;
+
+// fn ret_type(): V2 { return V2 { }; }
+
+fn test_sizeof() {
+	let x = Vec2 { x: 12, y: 22 };
+	"sizeof(Vec2)";
+	sizeof(Vec2);
+	"sizeof(x)";
+	sizeof(x);
+	let v = int;
+	"sizeof(v)";
+	sizeof(v);
+}
+
+
+fn errors() {
+	let x = int;
+	let y = f32;
+	if x == y {}
+	let c = x;
+	if c == y {}
+	x = Vec2;
+}
+

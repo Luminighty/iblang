@@ -64,13 +64,14 @@ pub enum NodeKind {
 	Break, Continue, Return,
 	If, Match,
 	Loop, For,
+
+	TypeIdent,
 }
 
 pub struct TypeData {
 	type: *ty::TypeIdent,
 	span: int,
 }
-
 
 pub struct Node {
 	kind: NodeKind,
@@ -90,7 +91,7 @@ union NodeData {
 	array: expr::Array,
 	object: expr::ObjectInit,
 	cast: expr::Cast,
-	size_of: TypeData,
+	size_of: int,
 
 	// StatementData
 
@@ -102,6 +103,8 @@ union NodeData {
 	for_data: *statement::ForData,
 	match_data: statement::MatchData,
 	loop_data: statement::LoopData,
+
+	typeident: TypeData,
 }
 
 
@@ -149,6 +152,11 @@ pub fn debug(sb: *sb::StringBuilder, nodes: *Nodes, node: int, depth: int) {
 		NodeKind::ObjectInit => expr::debug_object_init(sb, nodes, data, depth),
 		NodeKind::Call => expr::debug_call(sb, nodes, data, depth),
 		NodeKind::SizeOf => expr::debug_sizeof(sb, nodes, data, depth),
+		NodeKind::TypeIdent => {
+			let typedata = data as *TypeData;
+			sb::repeat(sb, "  ", depth);
+			ty::debug(sb, nodes, typedata.type, depth);
+		}
 
 		// Statements
 		NodeKind::Block => statement::debug_block(sb, nodes, data, depth),

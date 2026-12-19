@@ -20,6 +20,7 @@ pub fn parse(ast: *Ast): TypeIdentResult {
 	let result = TypeIdentResult{};
 	result.span = 0;
 	match curr(ast) {
+	// token::TokenKind::BracketL => parse_array(ast, &result),
 	token::TokenKind::Fn => parse_fn_typeident(ast, &result),
 	token::TokenKind::Ident => parse_compound_typeident(ast, &result),
 	token::TokenKind::Star => parse_pointer_typeident(ast, &result),
@@ -28,9 +29,21 @@ pub fn parse(ast: *Ast): TypeIdentResult {
 	}
 	if !result.success { return result; }
 
-	parse_array_dimensions(ast, &result);
+	legacy_parse_array_dimensions(ast, &result);
 	result.span = span_end(ast, span_start);
 	return result;
+}
+
+
+pub fn parse_as_expr(ast: *Ast): int {
+	let result = parse(ast);
+	if !result.success { return ERROR; }
+	let node = node_create(ast, node::NodeKind::TypeIdent);
+	let type_data: *node::TypeData = node_data(ast, node);
+	type_data.type = result.type;
+	type_data.span = result.span;
+	node_set_span(ast, node, result.span);
+	return node;
 }
 
 
@@ -121,7 +134,7 @@ pub fn parse_flowtype(ast: *Ast, flow_type: *ty::FlowType, span: *int): int {
 }
 
 
-fn parse_array_dimensions(ast: *Ast, result: *TypeIdentResult) {
+fn legacy_parse_array_dimensions(ast: *Ast, result: *TypeIdentResult) {
 	let dimension_count = 0;
 	while curr(ast) == token::TokenKind::BracketL {
 		dimension_count += 1;

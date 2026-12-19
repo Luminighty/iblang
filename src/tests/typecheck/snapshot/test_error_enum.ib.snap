@@ -40,19 +40,19 @@ STRUCT : Foo SYMBOL@2[name=Foo,module=0] [SIZE=8,ALIGN=8]
   .0	bar	: i64
 
 
-ENUM : Color [SIZE=1,ALIGN=1]
+ENUM : Color [SIZE=4,ALIGN=4]
   None = 0
   Red = 1
   Green = 2
   Blue = 3
 
-ENUM : Message [SIZE=1,ALIGN=1]
+ENUM : Message [SIZE=4,ALIGN=4]
   Quit = -1
   Move = 0
   Jump = 1
   Move = 2
 
-ENUM : OtherMessage [SIZE=1,ALIGN=1]
+ENUM : OtherMessage [SIZE=4,ALIGN=4]
   Quit = 0
   Move = 52
   Jump = 53

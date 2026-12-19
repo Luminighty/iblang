@@ -79,8 +79,12 @@ fn into_deref(
 	// NOTE: I could try to inject an *any here as the type
 	if expr == node::ERROR { return expr_res; }
 	let expr_data = node::get(context.nodes, expr);
-
+	if expr_data.kind == node::NodeKind::TypeIdent {
+		let ty = ty::pointer(&context.parent.typeidents, expr_data.data.typeident);
+		return node::some(ty::into_node(context, ty, span));
+	}
 	let ty = expr_data.ty;
+	stdlib::assert(ty != null, "expr_data ty was null");
 	if ty.kind == ty::TypeKind::Pointer {
 		if ty.data.pointer == null {
 			return node::some(err::error(

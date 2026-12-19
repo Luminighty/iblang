@@ -2,6 +2,7 @@ const stdlib = import "@stdlib"
 const color = import "../utils/color.ib"
 const vec = import "../utils/vec.ib"
 
+// const PARALLEL = false;
 const PARALLEL = true;
 
 pub fn setup() {

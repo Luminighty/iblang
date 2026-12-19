@@ -23,7 +23,7 @@ UNION : LiteralValue SYMBOL@7[name=LiteralValue,module=0] [SIZE=8,ALIGN=8]
   .0	boolean	: bool
 
 
-ENUM : LiteralKind [SIZE=1,ALIGN=1]
+ENUM : LiteralKind [SIZE=4,ALIGN=4]
   Bool = 0
   Null = 1
   U8 = 2

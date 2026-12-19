@@ -127,6 +127,9 @@ fn max_value_into_size(max_value: int): int {
 		size *= 2;
 		max_value /= 256;
 	}
+	// TODO: This is more C-ish, but maybe I can convert it cleanly
+	//       For now it is a workaround
+	if size < 4 { return 4; }
 	return size;
 }
 

@@ -11,6 +11,7 @@ const symbols = import "../symbol/mod.ib"
 
 const args = import "../args.ib"
 const node = import "./node.ib"
+const builtin = import "./builtin.ib"
 const err = import "./error.ib"
 const function = import "./function.ib"
 const literal = import "./literal.ib"
@@ -159,6 +160,43 @@ pub fn typecheck_flowtype(context: *TypecheckContext, module: int, flow: ast_ty:
 	}
 }
 
+pub fn into_node(context: *function::FunctionContext, typeident: *TypeIdent, span: int): int {
+	// TODO: Figure out Node Type,
+	//   most likely a built in "Type" type
+	return node::push(
+		context.nodes,
+		node::NodeKind::TypeIdent,
+		builtin::type_ty, node::NodeData { typeident }, span,
+	);
+}
+
+pub fn typecheck_expr(context: *function::FunctionContext, type: *ast_ty::TypeIdent, span: int): int {
+	let typeident = typecheck(context.parent, context.module.uid, type, span);
+	return into_node(context, typeident, span);
+}
+
+pub fn typecheck_arrtype_into_expr(context: *function::FunctionContext, arr_node: *node::Node, len_node: int, span: int): int {
+	let result = const_eval::eval(context, len_node);
+	if !result.success { return node::ERROR; }
+	let is_ok = true;
+	let literal_val = literal::into_int(result.expr.literal, &is_ok);
+	if !is_ok {
+		return err::error(
+			context.parent,
+			err::ErrorKind::TypeIdentArrayDimensionWasNotInt,
+			span
+		);
+	}
+	let dimensions = [literal_val];
+	let ty  = TypeIdent {};
+	ty.kind = TypeKind::Array;
+	ty.data.array = ArrayType {
+		parent: arr_node.data.typeident,
+		dimension_length: 1, dimensions,
+	};
+	let res = find_or_insert(&context.parent.typeidents, &ty);
+	return into_node(context, res, span);
+}
 
 pub fn typecheck(context: *TypecheckContext, module: int, type: *ast_ty::TypeIdent, span: int): *TypeIdent {
 	stdlib::assert(type != null, "typeident::typecheck got null");

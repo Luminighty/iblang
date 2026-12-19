@@ -107,12 +107,20 @@ pub fn typecheck_index(
 
 	let index = Index { array, index: idx };
 	if array == node::ERROR {
-		return node::push(
-			context.nodes, node::NodeKind::Index,
-			null, node::NodeData { index }, span,
+		return node::ERROR;
+		// return node::push(
+		// 	context.nodes, node::NodeKind::Index,
+		// 	null, node::NodeData { index }, span,
+		// );
+	}
+	// TODO: Remove this and throw an error
+	let array_data = node::get(context.nodes, array);
+	if array_data.kind == node::NodeKind::TypeIdent {
+		return ty::typecheck_arrtype_into_expr(
+			context, array_data, idx, span
 		);
 	}
-	let array_data = node::get(context.nodes, array);
+
 	if array_data.ty == null { return node::ERROR; }
 	
 	let elem_ty = index_res_typeident(context, array_data.ty, array_data.span);

@@ -8,50 +8,86 @@ FN main
   argv : (*(*u8))
 RETURN: i64
   BLOCK
+    [LITERAL] STRING = sizeof(int)
     SIZEOF
-    i64
+      i64
+    [LITERAL] STRING = sizeof(char)
     SIZEOF
-    u8
+      u8
+    [LITERAL] STRING = sizeof(bool)
     SIZEOF
-    bool
+      bool
+    [LITERAL] STRING = sizeof(Vec2)
     SIZEOF
-    (Vec2)
+      IDENTIFIER: Vec2
+
+    [LITERAL] STRING = sizeof(EnumStore::MyEnum)
     SIZEOF
-    (EnumStore::MyEnum)
+      PATH
+        IDENTIFIER: EnumStore
+        IDENTIFIER: MyEnum
+
+    [LITERAL] STRING = sizeof(int[4])
     SIZEOF
-    (i64[
-        [LITERAL] NUMBER = 4
-    ])
+      (i64[
+          [LITERAL] NUMBER = 4
+      ])
+    [LITERAL] STRING = sizeof(Vec2[3])
     SIZEOF
-    ((Vec2)[
+      INDEX
+        IDENTIFIER: Vec2
         [LITERAL] NUMBER = 3
-    ])
+
+    [LITERAL] STRING = sizeof(*int)
     SIZEOF
-    (*i64)
+      DEREF
+        i64
+    [LITERAL] STRING = sizeof(*Vec2)
     SIZEOF
-    (*(Vec2))
+      DEREF
+        IDENTIFIER: Vec2
+
+    [LITERAL] STRING = sizeof(Rect[2])
     SIZEOF
-    ((Rect)[
+      INDEX
+        IDENTIFIER: Rect
         [LITERAL] NUMBER = 2
-    ])
+
+    [LITERAL] STRING = sizeof(Abc::MyUnion[5])
     SIZEOF
-    ((Abc::MyUnion)[
+      INDEX
+        PATH
+          IDENTIFIER: Abc
+          IDENTIFIER: MyUnion
         [LITERAL] NUMBER = 5
-    ])
+
+    [LITERAL] STRING = sizeof(*MyUnion)
     SIZEOF
-    (*(MyUnion))
+      DEREF
+        IDENTIFIER: MyUnion
+
+    [LITERAL] STRING = sizeof(Mega)
     SIZEOF
-    (Mega)
+      IDENTIFIER: Mega
+
+    [LITERAL] STRING = sizeof(Mega[3])
     SIZEOF
-    ((Mega)[
+      INDEX
+        IDENTIFIER: Mega
         [LITERAL] NUMBER = 3
-    ])
+
+    [LITERAL] STRING = sizeof(*Mega)
     SIZEOF
-    (*(Mega))
+      DEREF
+        IDENTIFIER: Mega
+
+    [LITERAL] STRING = sizeof(*Mega[2])
     SIZEOF
-    (*((Mega)[
-        [LITERAL] NUMBER = 2
-    ]))
+      DEREF
+        INDEX
+          IDENTIFIER: Mega
+          [LITERAL] NUMBER = 2
+
     RETURN
       [LITERAL] NUMBER = 0
 

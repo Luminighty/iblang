@@ -1,4 +1,4 @@
-const json = import "./json/mod.ib"
+// const json = import "./json/mod.ib"
 pub fn add(lhs: int, rhs: int): int { return lhs + rhs; }
 
 pub struct Vec2 {
@@ -7,3 +7,6 @@ pub struct Vec2 {
 }
 
 fn test(_v: Vec2) {}
+
+
+pub enum MyEnum { Foo, Bar }

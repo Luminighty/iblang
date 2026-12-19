@@ -117,21 +117,16 @@ pub fn resolve_path_node(context: *FunctionContext, ident: str, span: int): int 
 				symbol::get_type(symbol), node::NodeData { enum_val }, span
 			);
 		} else {
-			return node::push(
-				context.nodes, node::NodeKind::Symbol,
-				symbol::get_type(symbol), node::NodeData { symbol }, span
-			);
+			return into_node(context, symbol, span);
 		}
 	}
 	let res = symbol::resolve::identifier(context.module.uid, ident);
 	let symbol = res.symbol;
+	// stdlib::printf("resolve_path: "); symbol::debug(symbol);
 	// TODO: List the private/multiple symbols
 	match res.kind {
 	symbol::resolve::IdentResultKind::Found => 
-		return node::push(
-			context.nodes, node::NodeKind::Symbol,
-			symbol::get_type(symbol), node::NodeData { symbol }, span
-		);
+		return into_node(context, symbol, span);
 	symbol::resolve::IdentResultKind::ErrSymbolNotFound
 		=> return node::NONE;
 	symbol::resolve::IdentResultKind::ErrFoundMultiple 
@@ -142,6 +137,29 @@ pub fn resolve_path_node(context: *FunctionContext, ident: str, span: int): int 
 		=> return err::error(context.parent, err::ErrorKind::IdentFoundMultiplePrivate, span);
 	}
 	return node::NONE;
+}
+
+
+fn into_node(context: *FunctionContext, symbol: symbol::UID, span: int): int {
+	match symbol::kind(symbol) {
+		symbol::symbol::SymbolKind::Function |
+		symbol::symbol::SymbolKind::Global => {
+			return node::push(
+				context.nodes, node::NodeKind::Symbol,
+				symbol::get_type(symbol), node::NodeData { symbol }, span
+			);
+		}
+		symbol::symbol::SymbolKind::Struct |
+		symbol::symbol::SymbolKind::Union  |
+		symbol::symbol::SymbolKind::Enum => {
+			let typeident = symbol::get_type(symbol);
+			// stdlib::printf("IntoNode: "); symbol::debug(symbol);
+			return node::push(
+				context.nodes, node::NodeKind::TypeIdent,
+				null, node::NodeData { typeident }, span
+			);
+		}
+	}
 }
 
 struct PathStackResult {

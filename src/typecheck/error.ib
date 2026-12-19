@@ -23,6 +23,7 @@ pub enum ErrorKind {
 	CallArgTypeNotMatched,
 	AssignTypeMismatch,
 	BinaryTypeMismatch,
+	BinaryAtomicExpected,
 	InvalidCast,
 	DerefAnyPtr,
 	DerefNonPointer,
@@ -215,6 +216,7 @@ fn append_message(sb: *sb::StringBuilder, error: ErrorKind) {
 
 	ErrorKind::AssignTypeMismatch => sb::append(sb, "AssignTypeMismatch"),
 	ErrorKind::BinaryTypeMismatch => sb::append(sb, "BinaryTypeMismatch"),
+	ErrorKind::BinaryAtomicExpected => sb::append(sb, "BinaryAtomicExpected"),
 	ErrorKind::InvalidCast => sb::append(sb, "InvalidCast"),
 	ErrorKind::DerefAnyPtr => sb::append(sb, "DerefAnyPtr"),
 	ErrorKind::DerefNonPointer => sb::append(sb, "DerefNonPointer"),

@@ -32,6 +32,7 @@ pub fn run_tests() {
 	test("test_globals.ib");
 	test("test_array.ib");
 	test("test_sizeof.ib");
+	test("test_typeident.ib");
 
 	test("test_error_statements.ib");
 	test("test_error_return.ib");
@@ -50,6 +51,9 @@ pub fn run_tests() {
 
 let sb = sb::StringBuilder{};
 fn test(source: str) {
+	stdlib::printf("[TEST@Typecheck] Starting %s...\n", source);
+	stdlib::fflush(stdlib::stdout);
+	
 	storage::init();
 	sb::reset(&sb);
 

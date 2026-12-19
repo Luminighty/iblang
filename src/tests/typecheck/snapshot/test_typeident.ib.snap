@@ -1,0 +1,69 @@
+Type Error: BinaryAtomicExpected
+    ---> src/tests/typecheck/test_typeident.ib:25:5
+    |
+ 25 | 	if x == y {}
+    | 	   ^^^^^^
+
+Type Error: BinaryAtomicExpected
+    ---> src/tests/typecheck/test_typeident.ib:27:5
+    |
+ 27 | 	if c == y {}
+    | 	   ^^^^^^
+
+# MODULE: src/tests/typecheck/test_typeident.ib
+
+STRUCT : Vec2 SYMBOL@3[name=Vec2,module=0] [SIZE=16,ALIGN=8]
+  .0	x	: i64
+  .8	y	: i64
+
+
+FN test_sizeof
+  return: void
+  BLOCK
+    VAR_DECL LET x@1
+      TYPE: SYMBOL@3[name=Vec2,module=0]
+      STRUCT_INIT SYMBOL@3[name=Vec2,module=0]
+        x
+          I64(12)
+        y
+          I64(22)
+    STR("sizeof(Vec2)")
+    U64(16)
+    STR("sizeof(x)")
+    U64(16)
+    VAR_DECL LET v@2
+      TYPE: SYMBOL@4[name=type,module=1]
+      i64
+    STR("sizeof(v)")
+    U64(1)
+
+FN errors
+  return: void
+  BLOCK
+    VAR_DECL LET x@1
+      TYPE: SYMBOL@4[name=type,module=1]
+      i64
+    VAR_DECL LET y@2
+      TYPE: SYMBOL@4[name=type,module=1]
+      f32
+    IF
+      EQ
+        VAR@1 [ident=x,ty=SYMBOL@4[name=type,module=1]]
+        VAR@2 [ident=y,ty=SYMBOL@4[name=type,module=1]]
+      THEN
+        BLOCK
+    VAR_DECL LET c@3
+      TYPE: SYMBOL@4[name=type,module=1]
+      VAR@1 [ident=x,ty=SYMBOL@4[name=type,module=1]]
+    IF
+      EQ
+        VAR@3 [ident=c,ty=SYMBOL@4[name=type,module=1]]
+        VAR@2 [ident=y,ty=SYMBOL@4[name=type,module=1]]
+      THEN
+        BLOCK
+    ASSIGN
+      VAR@1 [ident=x,ty=SYMBOL@4[name=type,module=1]]
+      SYMBOL@3[name=Vec2,module=0]
+
+
+

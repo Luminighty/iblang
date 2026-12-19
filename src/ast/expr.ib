@@ -308,27 +308,27 @@ fn primary(ast: *Ast): int {
 				return error(ast, err::ErrorKind::ArrayNotAllowedInCondition);
 			}
 		}
-		// token::TokenKind::String|
-		// token::TokenKind::Fn    |
-		// token::TokenKind::Bool  |
-		// token::TokenKind::Char  |
-		// token::TokenKind::Int   |
-		// token::TokenKind::Float |
-		// token::TokenKind::U8   |
-		// token::TokenKind::U16  |
-		// token::TokenKind::U32  |
-		// token::TokenKind::U64  |
-		// token::TokenKind::U128 |
-		// token::TokenKind::I8   |
-		// token::TokenKind::I16  |
-		// token::TokenKind::I32  |
-		// token::TokenKind::I64  |
-		// token::TokenKind::I128 |
-		// token::TokenKind::F32  |
-		// token::TokenKind::F64 => {
-		// 	let result = parse_typeident::parse(ast);
-		// 	if !type_res.success { return ERROR; }
-		// }
+
+		token::TokenKind::String |
+		token::TokenKind::Fn     |
+		token::TokenKind::Bool   |
+		token::TokenKind::Char   |
+		token::TokenKind::Int    |
+		token::TokenKind::Float  |
+		token::TokenKind::U8     |
+		token::TokenKind::U16    |
+		token::TokenKind::U32    |
+		token::TokenKind::U64    |
+		token::TokenKind::U128   |
+		token::TokenKind::I8     |
+		token::TokenKind::I16    |
+		token::TokenKind::I32    |
+		token::TokenKind::I64    |
+		token::TokenKind::I128   |
+		token::TokenKind::F32    |
+		token::TokenKind::F64    => {
+			return parse_typeident::parse_as_expr(ast);
+		}
 
 		_ => {
 			let expr = parse_prefix_op(ast);
@@ -391,17 +391,21 @@ fn parse_sizeof(ast: *Ast): int {
 		return error(ast, err::ErrorKind::SizeOfMissingParenL);
 	}
 	ast.typeident_context = TypeIdentContext::SizeOf;
-	let type_res = parse_typeident::parse(ast);
-	if !type_res.success { return ERROR; }
+
+	let sizeof_res = parse(ast);
+	if sizeof_res == ERROR { return ERROR; }
+	// let type_res = parse_typeident::parse(ast);
+	// if !type_res.success { return ERROR; }
 
 	if !consume(ast, token::TokenKind::ParenR) {
 		return error(ast, err::ErrorKind::SizeOfMissingParenR);
 	}
 
 	let node = node_create(ast, node::NodeKind::SizeOf);
-	let size_of: *node::TypeData = node_data(ast, node);
-	size_of.type = type_res.type;
-	size_of.span = type_res.span;
+	let size_of: *int = node_data(ast, node);
+	*size_of = sizeof_res;
+	// size_of.type = type_res.type;
+	// size_of.span = type_res.span;
 
 	node_set_span(ast, node, span_end(ast, span_start));
 	return node;
@@ -478,6 +482,7 @@ pub fn debug_unary(sb: *sb::StringBuilder, nodes: *node::Nodes, unary: *Unary, d
 
 
 pub fn debug_binary(sb: *sb::StringBuilder, nodes: *node::Nodes, binary: *Binary, depth: int) {
+	// sb::append_number(sb, depth);
 	sb::repeat(sb, "  ", depth);
 	match binary.op {
 		BinaryOp::None    => sb::append(sb, "NONE\n"),
@@ -552,12 +557,13 @@ pub fn debug_literal(sb: *sb::StringBuilder, literal: *Literal, depth: int) {
 }
 
 
-pub fn debug_sizeof(sb: *sb::StringBuilder, nodes: *node::Nodes, size_of: *node::TypeData, depth: int) {
+pub fn debug_sizeof(sb: *sb::StringBuilder, nodes: *node::Nodes, size_of: *int, depth: int) {
 	sb::repeat(sb, "  ", depth);
 	sb::append(sb, "SIZEOF\n");
 
-	sb::repeat(sb, "  ", depth);
-	ty::debug(sb, nodes, size_of.type, depth);
+	let n = *size_of;
+	// sb::repeat(sb, "  ", depth);
+	node::debug(sb, nodes, n, depth + 1);
 	sb::append(sb, "\n");
 }
 

@@ -149,11 +149,31 @@ pub fn typecheck_ident(
 
 pub fn typecheck_sizeof(
 	context: *FunctionContext,
-	data: ast_node::TypeData,
+	data: int,
 	span: int,
 ): int {
-	let type = ty::typecheck(context.parent, context.module.uid, data.type, span);
-	let size = 0;
+	let size_res = node::typecheck(context, data);
+	let node = size_res.node;
+	if node == node::ERROR {
+		let value = literal::LiteralValue { number: 1 };
+		let literal = literal::Literal { value, kind: literal::LiteralKind::U64 };
+		return node::push(
+			context.nodes,
+			node::NodeKind::Literal,
+			ty::atomic(&context.parent.typeidents, ty::AtomicType::U64),
+			node::NodeData { literal },
+			span,
+		);
+	}
+	let node = node::get(context.nodes, node);
+	let type = null;
+	if node.kind == node::NodeKind::TypeIdent {
+		type = node.data.typeident;
+	} else {
+		type = node.ty;
+	}
+
+	let size = 1;
 	if type != null {
 		let res = type_size_align::typeident(context.parent, type);
 		size = res.size;

@@ -13,6 +13,7 @@ const errors = import "../storage/error.ib"
 
 pub const module = import "./module.ib"
 const ty = import "./typeident.ib"
+const builtin = import "./builtin.ib"
 const function = import "./function.ib"
 const obj_def = import "./object_def.ib"
 const enums = import "./enums.ib"
@@ -52,6 +53,7 @@ pub fn context_free(context: *TypecheckContext) {
 
 
 pub fn run(context: *TypecheckContext) {
+	builtin::create(context);
 	// stdlib::printf("extern_fns\n");
 	typecheck_declaration_group(
 		context, ast_mod::extern_fns, ast_mod::extfn_decl,
@@ -208,6 +210,7 @@ fn debug_declarations(
 
 
 pub fn debug_module(sb: *sb::StringBuilder, module: *module::Module) {
+	if module.uid == builtin::MODULE { return; }
 	sb::append(sb, "# MODULE: ");
 	sb::append(sb, module.file);
 	sb::append(sb, "\n\n");

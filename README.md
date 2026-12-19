@@ -19,6 +19,9 @@ Self Hosted version status:
 
 ### Features to add
 
+- [ ] Change typeident to `left to right`
+    `[2][3]Foo`
+    `[2]*int`
 - [ ] Symbol Reexporting
 - [ ] Comptime Generics
 - [ ] Fat Enums
@@ -29,8 +32,14 @@ Self Hosted version status:
         ```
 - [ ] Flags (bit flag enum)
 - [ ] Anonymous Types (inline types)
-- [ ] Include utils into separate stdlib modules
+- [X] Include utils into separate stdlib modules
 - [ ] "Methods": vec::get(&v, i) -> v.get(i)
+- [ ] Optional Args + Kvargs
+        ```ib
+        fn foo(abc: int, bar: int = 123, baz: Vec2 = { x: 2, y: 5 });
+
+        foo(abc=52, bar=123, baz=Vec2{ x: 2, y: 5 });
+        ```
 
 
 ### Ideas
