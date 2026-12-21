@@ -1,0 +1,41 @@
+extern printf(msg: *char, ...)
+
+struct Vec2 { x: int, y: int }
+const V2 = Vec2;
+
+fn vec() {
+	let vec = Vec2 { x: 12, y: 5 };
+	let v = V2 { x: 10, y: 2 };
+	printf("%d;%d", vec.x, vec.y);
+	printf("%d;%d", v.x, v.y);
+	vec = v;
+	v = vec;
+
+	let vec: V2 = V2 { x: 5, y: 3 } as Vec2 as V2;
+}
+
+
+// Order should not matter
+const SomethingCrazy = Node;
+const index = int;
+const Node = index;
+
+fn base() {
+	let a: index = 12;
+	let b: Node = 33;
+	b = a;
+	printf("B: %d\n", b);
+}
+
+const OtherInt = int;
+const MyOwnInt = OtherInt;
+
+fn cross() {
+	// MyOwnInt == OtherInt == int
+	// SomethingCrazy == Node == index == int
+	let a: MyOwnInt = 12 as SomethingCrazy;
+	let b: SomethingCrazy = 12 as MyOwnInt;
+	a = b;
+	b = a;
+}
+

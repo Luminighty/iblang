@@ -154,6 +154,7 @@ pub fn codegen_symbol_implementation(context: *CodegenContext, symbol: symbol::U
 		symbol::symbol::SymbolKind::Enum => enums::implementation(context, m, symbol),
 		symbol::symbol::SymbolKind::Global => {}
 		symbol::symbol::SymbolKind::Function => {}
+		symbol::symbol::SymbolKind::Alias => {}
 	}
 }
 

@@ -88,6 +88,7 @@ pub fn create_symbol(
 
 
 pub fn get_symbol(table: *SymbolTable, uid: mod::UID): *symbol::Symbol {
+	if mod::is_none(uid) { return null; }
 	stdlib::assert(uid.module < table.modules.count, "find::symbol uid.module >= table.modules.count");
 	let module: *ModuleMeta = vec::get(&table.modules, uid.module) ;
 	stdlib::assert(module.uid == uid.module, "find::symbol module uid got corrupted");

@@ -142,20 +142,19 @@ pub fn assert_kind(symbol: UID, kind: symbol::SymbolKind, message: str) {
 	stdlib::assert(symbol.kind == kind, message);
 }
 
+pub fn set_kind(symbol: UID, kind: symbol::SymbolKind) {
+	let symbol = table::get_symbol(&symbol_table, symbol);
+	stdlib::assert(symbol != null, "set_kind symbol not found");
+	symbol.kind = kind;
+}
 pub fn kind(symbol: UID): symbol::SymbolKind {
 	let symbol = table::get_symbol(&symbol_table, symbol);
 	stdlib::assert(symbol != null, "symbol::kind symbol not found");
 	return symbol.kind;
 }
 pub fn is_object(symbol: UID): bool {
-	let kind = kind(symbol);
-	match kind {
-		symbol::SymbolKind::Union |
-		symbol::SymbolKind::Struct => return true;
-		symbol::SymbolKind::Enum |
-		symbol::SymbolKind::Global |
-		symbol::SymbolKind::Function => return false;
-	}
+	let ty = get_type(symbol);
+	return ty::is_object(ty);
 }
 pub fn is_extern(symbol: UID): bool {
 	let symbol = table::get_symbol(&symbol_table, symbol);
@@ -187,6 +186,19 @@ pub fn is_preserve_name(symbol: UID): bool {
 	let symbol = table::get_symbol(&symbol_table, symbol);
 	stdlib::assert(symbol != null, "symbol::name symbol not found");
 	return symbol.preserve_name;
+}
+
+pub fn follow_alias(symbol: UID): UID {
+	if is_none(symbol) { return NONE; }
+	if kind(symbol) != symbol::SymbolKind::Alias { return symbol; }
+	let alias = get_deep(symbol).alias;
+	match alias.type.kind {
+		ty::TypeKind::Array    |
+		ty::TypeKind::Function |
+		ty::TypeKind::Atomic   |
+		ty::TypeKind::Pointer => return NONE;
+		ty::TypeKind::Compound => return alias.type.data.compound;
+	}
 }
 
 

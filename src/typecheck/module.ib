@@ -21,6 +21,7 @@ pub struct Module {
 	args: vec::Vec, // Vec<decl::Arg>
 
 	globals: vec::Vec, // Vec<global::Global>
+	aliases: vec::Vec, // Vec<global::Alias>,
 	extern_globals: vec::Vec, // Vec<global::ExternGlobal>
 
 	structs: vec::Vec, // Vec<obj_def::ObjectDef>,
@@ -41,6 +42,7 @@ pub fn new(source: *ast_module::Module): Module {
 
 		extern_globals: vec::new_frozen(sizeof(global::ExternGlobal), source.extern_globals.count),
 		globals: vec::new_frozen(sizeof(global::Global), source.globals.count),
+		aliases: vec::new_frozen(sizeof(global::Alias), source.globals.count),
 
 		structs: vec::new_frozen(sizeof(obj_def::ObjectDef), source.structs.count),
 		unions: vec::new_frozen(sizeof(obj_def::ObjectDef), source.unions.count),
@@ -60,6 +62,7 @@ pub fn free(module: *Module, print_usage: bool) {
 	let object_data_usage = arena::free(&module.object_data);
 	let extern_fns_usage = vec::free(&module.extern_fns);
 	let extern_globals_usage = vec::free(&module.extern_globals);
+	let aliases_usage = vec::free(&module.aliases);
 	if print_usage {
 		stdlib::printf("Functions Usage: %d\n", functions_usage);
 		stdlib::printf("Args Usage: %d\n", args_usage);
@@ -70,6 +73,7 @@ pub fn free(module: *Module, print_usage: bool) {
 		stdlib::printf("ObjectData Usage: %d\n", object_data_usage);
 		stdlib::printf("ExternFunctions Usage: %d\n", extern_fns_usage);
 		stdlib::printf("ExternGlobals Usage: %d\n", extern_globals_usage);
+		stdlib::printf("Alias Usage: %d\n", aliases_usage);
 	}
 	node::free(&module.nodes);
 }
@@ -90,6 +94,4 @@ pub fn global_symbol(glb: *global::Global):   symbol::UID { return glb.symbol; }
 pub fn struct_symbol(strct: *obj_def::ObjectDef):   symbol::UID { return strct.symbol; }
 pub fn union_symbol(_union: *obj_def::ObjectDef):    symbol::UID { return _union.symbol; }
 pub fn enum_symbol(enums: *enums::EnumDef):     symbol::UID { return enums.symbol; }
-
-
 

@@ -13,6 +13,14 @@ const mod = import "./module.ib"
 const function = import "./function.ib"
 const statement = import "./statement.ib"
 const node = import "./node.ib"
+const builtin = import "./builtin.ib"
+
+
+pub struct Alias {
+	name: str,
+	span: int,
+	type: *ty::TypeIdent,
+}
 
 
 pub struct Global {
@@ -24,6 +32,7 @@ pub struct Global {
 	value: int,
 	symbol: symbol::UID,
 }
+
 
 pub struct ExternGlobal {
 	name: str,
@@ -46,7 +55,6 @@ pub fn typecheck(
 	symbol::set_stage(symbol, symbol::symbol::SymbolStage::TypecheckInProgress);
 
 	let module = find_module(context, symbol.module);
-	let global: *Global = vec::push(&module.globals);
 	start_typechecking(context, symbol);
 
         let fn_context = function::create_fn_context(context, module.uid);
@@ -62,22 +70,54 @@ pub fn typecheck(
 		ast_def.mutable,
 		ast_def.declaration.span,
 	);
+	// TODO: Check for errors?
+	// Although I would just store error values, and shouldn't cause any issues?
 
-	symbol::set_type(symbol, res.type);
+	if !ast_def.mutable && res.type == builtin::type_ty {
+		let node = node::get(fn_context.nodes, res.value);
+		let type = node.data.typeident;
+		typecheck_alias(module, symbol, ast_def, type);
+	} else {
+		typecheck_global(module, symbol, ast_def, res.type, res.value);
+	}
+
+	symbol::set_stage(symbol, symbol::symbol::SymbolStage::Typechecked);
+	finish_typechecking(context, symbol);
+	function::free_fn_context(&fn_context);
+}
+
+fn typecheck_alias(
+	module: *mod::Module, symbol: symbol::UID,
+	ast_def: *ast::Global, type: *ty::TypeIdent,
+) {
+	// stdlib::printf("typecheck_alias %s\n", ast_def.declaration.name);
+	let alias: *Alias = vec::push(&module.aliases);
+	*alias = Alias {
+		name: ast_def.declaration.name,
+		span: ast_def.declaration.span,
+		type,
+	};
+	symbol::set_kind(symbol, symbol::symbol::SymbolKind::Alias);
+	symbol::attach_deep(symbol, symbol::symbol::DeepInfo { alias });
+	symbol::set_type(symbol, type);
+}
+
+
+fn typecheck_global(
+	module: *mod::Module, symbol: symbol::UID,
+	ast_def: *ast::Global,
+	type: *ty::TypeIdent, value: int
+) {
+	let global: *Global = vec::push(&module.globals);
+	symbol::set_type(symbol, type);
 	*global = Global {
 		name: ast_def.declaration.name,
 		span: ast_def.declaration.span,
 		mutable: ast_def.mutable,
-		type: res.type,
 		type_span: ast_def.type_span,
-		value: res.value,
-		symbol,
+		type, value, symbol,
 	};
-	symbol::attach_deep(symbol, symbol::symbol::DeepInfo { global: global });
-	symbol::set_stage(symbol, symbol::symbol::SymbolStage::Typechecked);
-
-	finish_typechecking(context, symbol);
-	function::free_fn_context(&fn_context);
+	symbol::attach_deep(symbol, symbol::symbol::DeepInfo { global });
 }
 
 pub fn typecheck_extern(
@@ -139,6 +179,17 @@ pub fn debug_global(sb: *sb::StringBuilder, module: *mod::Module, global: *Globa
 		sb::append(sb, "  TYPE: NONE\n");
 	}
 	node::debug(sb, &module.nodes, global.value, 1);
+	sb::append(sb, "\n");
+}
+
+
+pub fn debug_alias(sb: *sb::StringBuilder, _module: *mod::Module, alias: *Alias) {
+	sb::append(sb, "ALIAS\n");
+	sb::append(sb, "  ");
+	sb::append(sb, alias.name);
+	sb::append(sb, "\n");
+	sb::append(sb, "  ");
+	ty::debug(sb, alias.type, 0);
 	sb::append(sb, "\n");
 }
 

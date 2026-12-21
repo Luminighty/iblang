@@ -21,9 +21,9 @@ pub fn parse(ast: *Ast): TypeIdentResult {
 	result.span = 0;
 	match curr(ast) {
 	// token::TokenKind::BracketL => parse_array(ast, &result),
-	token::TokenKind::Fn => parse_fn_typeident(ast, &result),
-	token::TokenKind::Ident => parse_compound_typeident(ast, &result),
-	token::TokenKind::Star => parse_pointer_typeident(ast, &result),
+	token::TokenKind::Fn     => parse_fn_typeident(ast, &result),
+	token::TokenKind::Ident  => parse_compound_typeident(ast, &result),
+	token::TokenKind::Star   => parse_pointer_typeident(ast, &result),
 	token::TokenKind::String => parse_str_typeident(ast, &result),
 	_ => parse_atomic_typeident(ast, &result),
 	}
@@ -136,6 +136,7 @@ pub fn parse_flowtype(ast: *Ast, flow_type: *ty::FlowType, span: *int): int {
 
 fn legacy_parse_array_dimensions(ast: *Ast, result: *TypeIdentResult) {
 	let dimension_count = 0;
+	let span_start = curr_span(ast);
 	while curr(ast) == token::TokenKind::BracketL {
 		dimension_count += 1;
 		step(ast); // [
@@ -156,6 +157,7 @@ fn legacy_parse_array_dimensions(ast: *Ast, result: *TypeIdentResult) {
 	}
 	if dimension_count == 0 { return; }
 
+	err::legacy_array_typeident(ast, span_end(ast, span_start));
 	let temp_ty = ty::TypeIdent {};
 	temp_ty.kind = ty::TypeKind::Array;
 	temp_ty.data.array.parent = result.type;

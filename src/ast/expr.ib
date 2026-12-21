@@ -329,13 +329,15 @@ fn primary(ast: *Ast): int {
 		token::TokenKind::F64    => {
 			return parse_typeident::parse_as_expr(ast);
 		}
+		token::TokenKind::Star => { if peek(ast, 1) == token::TokenKind::Any {
+			return parse_typeident::parse_as_expr(ast);
+		}}
 
-		_ => {
-			let expr = parse_prefix_op(ast);
-			if expr == ERROR { return error(ast, err::ErrorKind::InvalidPrimary); }
-			return expr;
-		}
+		_ => {}
 	}
+	let expr = parse_prefix_op(ast);
+	if expr == ERROR { return error(ast, err::ErrorKind::InvalidPrimary); }
+	return expr;
 }
 
 

@@ -43,6 +43,7 @@ pub fn symbol(context: *TypecheckContext, symbol: symbol::UID): SizeAndAlign {
 		symbol::symbol::SymbolKind::Union => return object(symbol::get_deep(symbol).object_def);
 		symbol::symbol::SymbolKind::Enum => return _enum(symbol::get_deep(symbol).enum_def);
 		symbol::symbol::SymbolKind::Global => return global(context, symbol);
+		symbol::symbol::SymbolKind::Alias => return alias(context, symbol);
 		symbol::symbol::SymbolKind::Function => return POINTER_SIZE;
 	}
 	// NOTE: Compiler Bug :(
@@ -80,6 +81,13 @@ fn global(context: *TypecheckContext, symbol: symbol::UID): SizeAndAlign {
 	let global = symbol::get_deep(symbol).global;
 	if global == null { return new(1, 1); }
 	return typeident(context, global.type);
+
+}
+
+fn alias(context: *TypecheckContext, symbol: symbol::UID): SizeAndAlign {
+	let alias = symbol::get_deep(symbol).alias;
+	if alias == null { return new(1, 1); }
+	return typeident(context, alias.type);
 
 }
 

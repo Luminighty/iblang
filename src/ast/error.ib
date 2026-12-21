@@ -3,6 +3,7 @@ const stdlib = import "@stdlib"
 const color = import "../utils/color.ib"
 const err = import "../storage/error.ib"
 const span = import "../storage/span.ib"
+const ast = import "./ast.ib"
 
 
 pub enum ErrorKind {
@@ -78,6 +79,15 @@ pub enum ErrorKind {
 	DuplicateDefaultMatchCase,
 }
 
+
+pub fn legacy_array_typeident(ast: *ast::Ast, span: int) {
+	let sb = sb::new();
+	sb::append(&sb, "DEPRECATED Array Typeident");
+	let err = err::parser_warn(ast.errors);
+	err.span = span;
+	err.message = sb::build(&sb);
+	sb::free(&sb);
+}
 
 pub fn append_message(sb: *sb::StringBuilder, error: ErrorKind) {
 	match error {

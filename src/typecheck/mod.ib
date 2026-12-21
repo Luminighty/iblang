@@ -154,6 +154,9 @@ pub fn typecheck_symbol(context: *TypecheckContext, symbol: symbol::UID) {
 		symbol::symbol::SymbolKind::Global => {
 			global::typecheck(context, symbol);
 		}
+		symbol::symbol::SymbolKind::Alias => {
+			stdlib::assert(false, "typecheck_symbol::Alias should have been global originally.");
+		}
 	}
 }
 
@@ -167,6 +170,7 @@ pub fn typecheck_symbol_body(context: *TypecheckContext, symbol: symbol::UID) {
 		symbol::symbol::SymbolKind::Union => {}
 		symbol::symbol::SymbolKind::Enum => {}
 		symbol::symbol::SymbolKind::Global => {}
+		symbol::symbol::SymbolKind::Alias => {}
 	}
 }
 
@@ -223,6 +227,7 @@ pub fn debug_module(sb: *sb::StringBuilder, module: *module::Module) {
 	debug_declarations(sb, module, &module.unions, obj_def::debug_union);
 	debug_declarations(sb, module, &module.enums, enums::debug_enum);
 	debug_declarations(sb, module, &module.globals, global::debug_global);
+	debug_declarations(sb, module, &module.aliases, global::debug_alias);
 
 	debug_declarations(sb, module, &module.functions, function::debug);
 	sb::append(sb, "\n");

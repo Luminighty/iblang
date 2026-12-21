@@ -1,9 +1,14 @@
 // const json = import "./json/mod.ib"
+pub const vec = import "./vec.ib"
+pub const numty = import "./numty.ib"
+
+pub const Vec2 = vec::Vec2;
+
 pub fn add(lhs: int, rhs: int): int { return lhs + rhs; }
 
 pub struct Vec2 {
-	x: f32,
-	y: f32,
+	x: int,
+	y: int,
 }
 
 fn test(_v: Vec2) {}

@@ -59,6 +59,8 @@ pub enum ErrorKind {
 	TypeIdentSymbolWasPrivate,
 	TypeIdentFoundMultiple,
 	TypeIdentFoundMultiplePrivate,
+	TypeIdentExpectedButGlobalUsed,
+	TypeIdentExpectedButFunctionUsed,
 	TypeIdentArrayDimensionWasNotInt,
 
 	StringTargetWasMultiDimensional,
@@ -250,6 +252,8 @@ fn append_message(sb: *sb::StringBuilder, error: ErrorKind) {
 	ErrorKind::TypeIdentFoundMultiple => sb::append(sb, "TypeIdentFoundMultiple"),
 	ErrorKind::TypeIdentFoundMultiplePrivate => sb::append(sb, "TypeIdentFoundMultiplePrivate"),
 	ErrorKind::TypeIdentArrayDimensionWasNotInt => sb::append(sb, "TypeIdentArrayDimensionWasNotInt"),
+	ErrorKind::TypeIdentExpectedButGlobalUsed => sb::append(sb, "TypeIdentExpectedButGlobalUsed"),
+	ErrorKind::TypeIdentExpectedButFunctionUsed => sb::append(sb, "TypeIdentExpectedButFunctionUsed"),
 
 
 	ErrorKind::PathEnumExpected => sb::append(sb, "Path resolved as enum variant, but symbol was not an enum."),

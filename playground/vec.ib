@@ -1,0 +1,6 @@
+pub struct Vec2 {
+	x: int,
+	y: int,
+}
+
+fn test(_v: Vec2) {}

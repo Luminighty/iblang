@@ -8,6 +8,7 @@ import "./function.ib"
 const ast_statement = import "../ast/statement.ib"
 const ast_expr = import "../ast/expr.ib"
 const ast_node = import "../ast/node.ib"
+const symbol = import "../symbol/mod.ib"
 
 const err = import "./error.ib"
 const node = import "./node.ib"
@@ -88,12 +89,13 @@ pub fn typecheck(
 		=> return assign(context, data, AssignOp::BitShiftLeft, span);
 
 	ast_expr::BinaryOp::EQ |
-	ast_expr::BinaryOp::NE |
+	ast_expr::BinaryOp::NE
+		=> return pred_eq(context, data, span);
 	ast_expr::BinaryOp::GT |
 	ast_expr::BinaryOp::GE |
 	ast_expr::BinaryOp::LT |
 	ast_expr::BinaryOp::LE
-		=> return pred(context, data, span);
+		=> return pred_cmp(context, data, span);
 
 	ast_expr::BinaryOp::And |
 	ast_expr::BinaryOp::Or
@@ -158,16 +160,46 @@ fn arith(
 	data: ast_expr::Binary,
 	span: int,
 ): int {
-	return basic(context, data, span);
+	let rules = AllowedTypes {
+		// TODO: should I allow ptr + 2 (probably not)
+		allow_ptr: false,
+		allow_fn: false,
+		// TODO: should I allow Foo::Bar + Foo::Baz (probably not)
+		allow_enum: false,
+	};
+	return basic(context, data, rules, span);
 }
 
 
-fn pred(
+fn pred_eq(
 	context: *FunctionContext,
 	data: ast_expr::Binary,
 	span: int,
 ): int {
-	let node = basic(context, data, span);
+	let rules = AllowedTypes {
+		allow_ptr: true,
+		allow_fn: true,
+		allow_enum: true,
+	};
+	let node = basic(context, data, rules, span);
+	if node == node::ERROR { return node; }
+	let node_data = node::get(context.nodes, node);
+	node_data.ty = context.parent.typeidents.boolean;
+	return node;
+}
+
+fn pred_cmp(
+	context: *FunctionContext,
+	data: ast_expr::Binary,
+	span: int,
+): int {
+	let rules = AllowedTypes {
+		allow_ptr: false,
+		allow_fn: false,
+		// TODO: should I allow Foo::Bar >= Foo::Baz
+		allow_enum: true, 
+	};
+	let node = basic(context, data, rules, span);
 	if node == node::ERROR { return node; }
 	let node_data = node::get(context.nodes, node);
 	node_data.ty = context.parent.typeidents.boolean;
@@ -180,7 +212,12 @@ fn pred_bool(
 	data: ast_expr::Binary,
 	span: int,
 ): int {
-	return basic(context, data, span);
+	let rules = AllowedTypes {
+		allow_ptr: false,
+		allow_fn: false,
+		allow_enum: false,
+	};
+	return basic(context, data, rules, span);
 }
 
 
@@ -189,13 +226,24 @@ fn bit_op(
 	data: ast_expr::Binary,
 	span: int,
 ): int {
-	return basic(context, data, span);
+	let rules = AllowedTypes {
+		allow_ptr: false,
+		allow_fn: false,
+		allow_enum: false,
+	};
+	return basic(context, data, rules, span);
 }
 
+struct AllowedTypes {
+	allow_ptr: bool,
+	allow_fn: bool,
+	allow_enum: bool,
+}
 
 fn basic(
 	context: *FunctionContext,
 	data: ast_expr::Binary,
+	rule: AllowedTypes,
 	span: int,
 ): int {
 	let lhs_res = node::typecheck(context, data.lhs);
@@ -210,6 +258,7 @@ fn basic(
 
 
 	let shared_ty = cast::shared_type(lhs_data.ty, rhs_data.ty);
+	let errored = false;
 	if shared_ty == null {
 		err::error(
 			context.parent,
@@ -218,14 +267,29 @@ fn basic(
 		);
 		// NOTE: Fallback type
 		shared_ty = lhs_data.ty;
-		// TODO: Limit pointers arithmethic
-	} else if shared_ty.kind != ty::TypeKind::Atomic && shared_ty.kind != ty::TypeKind::Pointer {
-		err::error(
-			context.parent,
-			err::ErrorKind::BinaryAtomicExpected,
-			span,
-		);
+		errored = true;
 	} else {
+		let is_atomic = shared_ty.kind == ty::TypeKind::Atomic;
+		let is_ptr = rule.allow_ptr && shared_ty.kind == ty::TypeKind::Pointer;
+		let is_fn = rule.allow_fn && shared_ty.kind == ty::TypeKind::Function;
+		if rule.allow_enum && shared_ty.kind == ty::TypeKind::Compound {
+			let kind = symbol::kind(shared_ty.data.compound);
+			let is_enum = rule.allow_enum && kind == symbol::symbol::SymbolKind::Enum;
+			errored = !is_enum;
+		} else {
+			errored = !is_atomic && !is_ptr && !is_fn;
+		}
+
+		if errored {
+			err::error(
+				context.parent,
+				err::ErrorKind::BinaryAtomicExpected,
+				span,
+			);
+		}
+	}
+
+	if !errored {
 		let lhs_res = false;
 		let rhs_res = false;
 		lhs = cast::implicit(context, lhs, shared_ty, &lhs_res);

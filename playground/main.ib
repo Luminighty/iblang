@@ -1,40 +1,6 @@
-// extern printf(msg: *char, ...)
-//
-// struct Mega { c: int }
-//
-//
-// fn main(argc: int, argv: **char): int {
-// 	// let a = Mega {};
-// 	// let b = Mega {};
-// 	let x = int;
-// 	let y = int;
-// 	if x > y {
-// 	}
-// 	return 0;
-// }
+pub extern printf(c: *char, ...): i32
 
-struct Vec2 { x: int, y: int }
-
-const V2 = Vec2;
-const V2Ptr = *Vec2;
-const V2PtrPtr = **Vec2;
-
-// fn ret_type(): V2 { return V2 { }; }
-
-fn test_sizeof() {
-	let x = Vec2 { x: 12, y: 22 };
-	sizeof(Vec2);
-	sizeof(x);
-	let v = int;
-	sizeof(v);
+fn main() {
+	let p = sizeof(*any);
 }
 
-
-fn errors() {
-	let x = int;
-	let y = f32;
-	if x == y {}
-	let c = x;
-	if c == y {}
-	x = Vec2;
-}

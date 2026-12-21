@@ -76,6 +76,7 @@ pub fn push(errors: *Errors, header: str, level: Level): *Error {
 
 const HEADER_LEXER = "Lexer Error";
 const HEADER_PARSER = "Parser Error";
+const HEADER_WARN_PARSER = "Parser Warning";
 const HEADER_TYPE = "Type Error";
 const HEADER_WARN_TYPE = "Type Warning";
 const HEADER_ERROR = "Error";
@@ -85,6 +86,9 @@ pub fn lexer_error(errors: *Errors): *Error {
 }
 pub fn parser_error(errors: *Errors): *Error {
 	return push(errors, HEADER_PARSER, Level::Error);
+}
+pub fn parser_warn(errors: *Errors): *Error {
+	return push(errors, HEADER_WARN_PARSER, Level::Warn);
 }
 pub fn type_error(errors: *Errors): *Error {
 	return push(errors, HEADER_TYPE, Level::Error);

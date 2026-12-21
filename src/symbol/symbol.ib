@@ -24,6 +24,7 @@ pub enum SymbolKind {
 	Enum,
 	Global,
 	Function,
+	Alias,
 }
 
 
@@ -64,6 +65,7 @@ pub union DeepInfo {
 	enum_def: *enums::EnumDef,
 	extern_func: *function::ExternFn,
 	extern_global: *global::ExternGlobal,
+	alias: *global::Alias,
 }
 
 
@@ -82,6 +84,7 @@ pub fn debug(symbol: *Symbol) {
 		SymbolKind::Enum => stdlib::printf("Enum"),
 		SymbolKind::Global => stdlib::printf("Global"),
 		SymbolKind::Function => stdlib::printf("Function"),
+		SymbolKind::Alias => stdlib::printf("Alias"),
 	}
 	stdlib::printf("\n");
 

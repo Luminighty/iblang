@@ -192,6 +192,9 @@ fn create_symbols_for_kind(
 			symbol::symbol::SymbolKind::Struct => shallow.object_def = d,
 			symbol::symbol::SymbolKind::Union => shallow.object_def = d,
 			symbol::symbol::SymbolKind::Enum => shallow.enum_def = d,
+			symbol::symbol::SymbolKind::Alias => {
+				stdlib::assert(false, "Alias was created during AST");
+			}
 		}
 		symbol::attach_shallow(symbol, shallow);
 	}

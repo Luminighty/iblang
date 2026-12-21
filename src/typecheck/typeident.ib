@@ -161,8 +161,6 @@ pub fn typecheck_flowtype(context: *TypecheckContext, module: int, flow: ast_ty:
 }
 
 pub fn into_node(context: *function::FunctionContext, typeident: *TypeIdent, span: int): int {
-	// TODO: Figure out Node Type,
-	//   most likely a built in "Type" type
 	return node::push(
 		context.nodes,
 		node::NodeKind::TypeIdent,
@@ -292,23 +290,57 @@ fn typecheck_function(context: *TypecheckContext, module: int, type: *ast_ty::Ty
 	return res;
 }
 
-
+fn symbol_typeident(context: *TypecheckContext, symbol: symbol::UID, span: int): *TypeIdent {
+	if symbol::stage_eq(symbol, symbol::symbol::SymbolStage::Typechecked) {
+		return symbol::get_type(symbol);
+	}
+	match symbol::kind(symbol) {
+		symbol::symbol::SymbolKind::Struct |
+		symbol::symbol::SymbolKind::Union  |
+		symbol::symbol::SymbolKind::Enum   =>
+			return compound(&context.typeidents, symbol);
+		symbol::symbol::SymbolKind::Global => {
+			typecheck_symbol(context, symbol);
+			if symbol::kind(symbol) == symbol::symbol::SymbolKind::Global {
+				err::error(
+					context,
+					err::ErrorKind::TypeIdentExpectedButGlobalUsed,
+					span
+				);
+				return null;
+			}
+			return symbol::get_type(symbol);
+		}
+		symbol::symbol::SymbolKind::Function => {
+			err::error(
+				context,
+				err::ErrorKind::TypeIdentExpectedButFunctionUsed,
+				span
+			);
+			return null;
+		}
+		symbol::symbol::SymbolKind::Alias => {
+			stdlib::printf("Alias symbols must be typechecked first to exist\n");
+			stdlib::abort();
+		}
+	}
+}
 
 fn typecheck_compound(context: *TypecheckContext, module: int, type: *ast_ty::TypeIdent, span: int): *TypeIdent {
 	let c = &type.data.compound;
 	if c.path_length == 1 {
 		let res = symbol::resolve::identifier(module, c.path[0]);
 		match res.kind {
-		symbol::resolve::IdentResultKind::Found
-			=> return compound(&context.typeidents, res.symbol);
-		symbol::resolve::IdentResultKind::ErrFoundMultiple
-			=> { err::error(context, err::ErrorKind::IdentFoundMultiple, span); }
-		symbol::resolve::IdentResultKind::ErrSymbolNotFound
-			=> { err::error(context, err::ErrorKind::IdentSymbolNotFound, span); }
-		symbol::resolve::IdentResultKind::ErrSymbolWasPrivate
-			=> { err::error(context, err::ErrorKind::IdentSymbolWasPrivate, span); }
-		symbol::resolve::IdentResultKind::ErrFoundMultiplePrivate
-			=> { err::error(context, err::ErrorKind::IdentFoundMultiplePrivate, span); }
+		symbol::resolve::IdentResultKind::Found =>
+			return symbol_typeident(context, res.symbol, span);
+		symbol::resolve::IdentResultKind::ErrFoundMultiple =>
+			{ err::error(context, err::ErrorKind::IdentFoundMultiple, span); }
+		symbol::resolve::IdentResultKind::ErrSymbolNotFound =>
+			{ err::error(context, err::ErrorKind::IdentSymbolNotFound, span); }
+		symbol::resolve::IdentResultKind::ErrSymbolWasPrivate =>
+			{ err::error(context, err::ErrorKind::IdentSymbolWasPrivate, span); }
+		symbol::resolve::IdentResultKind::ErrFoundMultiplePrivate =>
+			{ err::error(context, err::ErrorKind::IdentFoundMultiplePrivate, span); }
 		}
 		return null;
 	}
@@ -317,7 +349,7 @@ fn typecheck_compound(context: *TypecheckContext, module: int, type: *ast_ty::Ty
 	let err_kind = err::ErrorKind::PathModuleNotFound;
 	match result.kind {
 	symbols::resolve::PathResultKind::Found =>
-		return compound(&context.typeidents, symbol);
+		return symbol_typeident(context, symbol, span);
 	symbols::resolve::PathResultKind::SkippedName =>
 		err_kind = err::ErrorKind::TypeIdentSkippedName,
 

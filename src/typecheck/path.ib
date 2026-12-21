@@ -14,6 +14,8 @@ const ast_node = import "../ast/node.ib"
 const node = import "./node.ib"
 const enums = import "./enums.ib"
 const expr = import "./expr.ib"
+const ty = import "./typeident.ib"
+const builtin = import "./builtin.ib"
 
 
 pub fn typecheck(
@@ -79,7 +81,8 @@ pub fn resolve_path_symbol(context: *FunctionContext, ident: str, span: int): sy
 	let res = symbol::resolve::identifier(context.module.uid, ident);
 	// TODO: List the private/multiple symbols
 	match res.kind {
-	symbol::resolve::IdentResultKind::Found => {}
+	symbol::resolve::IdentResultKind::Found => {
+	}
 	symbol::resolve::IdentResultKind::ErrFoundMultiple 
 		=> err::error(context.parent, err::ErrorKind::IdentFoundMultiple, span),
 	symbol::resolve::IdentResultKind::ErrSymbolNotFound
@@ -89,7 +92,7 @@ pub fn resolve_path_symbol(context: *FunctionContext, ident: str, span: int): sy
 	symbol::resolve::IdentResultKind::ErrFoundMultiplePrivate
 		=> err::error(context.parent, err::ErrorKind::IdentFoundMultiplePrivate, span),
 	}
-	return res.symbol;
+	return symbol::follow_alias(res.symbol);
 }
 
 
@@ -141,6 +144,8 @@ pub fn resolve_path_node(context: *FunctionContext, ident: str, span: int): int 
 
 
 fn into_node(context: *FunctionContext, symbol: symbol::UID, span: int): int {
+	// TODO: Think about whenever I need to typecheck everything, or only some symbol::kinds
+	typecheck_symbol(context.parent, symbol);
 	match symbol::kind(symbol) {
 		symbol::symbol::SymbolKind::Function |
 		symbol::symbol::SymbolKind::Global => {
@@ -149,15 +154,14 @@ fn into_node(context: *FunctionContext, symbol: symbol::UID, span: int): int {
 				symbol::get_type(symbol), node::NodeData { symbol }, span
 			);
 		}
+		// TODO: Check if Alias makes sense here
+		//      get_type should already point to the actual type
+		symbol::symbol::SymbolKind::Alias  |
 		symbol::symbol::SymbolKind::Struct |
 		symbol::symbol::SymbolKind::Union  |
 		symbol::symbol::SymbolKind::Enum => {
 			let typeident = symbol::get_type(symbol);
-			// stdlib::printf("IntoNode: "); symbol::debug(symbol);
-			return node::push(
-				context.nodes, node::NodeKind::TypeIdent,
-				null, node::NodeData { typeident }, span
-			);
+			return ty::into_node(context, typeident, span);
 		}
 	}
 }
@@ -178,7 +182,7 @@ fn resolve_path_stack(
 		vec::get(&context.path_stack, 0),
 		context.path_stack.count
 	);
-	let symbol = result.symbol;
+	let symbol = symbol::follow_alias(result.symbol);
 
 	vec::clear(&context.path_stack);
 	let err_kind = err::ErrorKind::PathModuleNotFound;
