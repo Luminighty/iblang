@@ -55,7 +55,14 @@ pub fn send_error(context: *context::Context, error: *errors::Error, res: *respo
 	response::sep(res);
 
 	response::key(res, "severity");
-	response::number(res, 1);
+	let severity = 1;
+	match error.level {
+		errors::Level::Error => severity = 1;
+		errors::Level::Warn  => severity = 2;
+		errors::Level::Info  => severity = 3;
+		errors::Level::Hint  => severity = 4;
+	}
+	response::number(res, severity);
 	response::sep(res);
 
 	response::key(res, "message");

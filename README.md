@@ -22,15 +22,13 @@ Self Hosted version status:
 - [ ] Change typeident to `left to right`
     `[2][3]Foo`
     `[2]*int`
-- [ ] Symbol Reexporting
-- [ ] Comptime Generics
-- [ ] Fat Enums
+- [X] Symbol Reexporting
+- [ ] Comptime Generics/Parapoly
 - [ ] TypeDef
         ```ib
         const Units = vec::Vec<Unit>
         const System = fn(game: *Game): void
         ```
-- [ ] Flags (bit flag enum)
 - [ ] Anonymous Types (inline types)
 - [X] Include utils into separate stdlib modules
 - [ ] "Methods": vec::get(&v, i) -> v.get(i)
@@ -55,3 +53,7 @@ vec::push(v, foo);   // <--- I don't like this
 ```
 But I think the rest should be explicit?
 
+### Maybe nice, but think more about it
+- [ ] Fat Enums
+- [ ] Flags (bit flag enum)
+- [ ] Slices

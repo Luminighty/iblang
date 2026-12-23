@@ -1,6 +1,28 @@
 pub extern printf(c: *char, ...): i32
 
+struct World { tick: int }
+
+const System = fn(*World): void;
+
 fn main() {
-	let p = sizeof(*any);
+	let world = World {};
+	run(&world);
+	run(&world);
+	run(&world);
 }
+
+fn run(world: *World) {
+	world.tick += 1;
+	let systems: System[4] = [ player, enemy, item, null ];
+	// let ints: *i64 = [1, 2, 3];
+	// let system: System = player;
+	for let i = 0; systems[i] != null; i+=1 {
+		systems[i](world);
+	}
+}
+
+
+fn player(world: *World) { printf("Player\n"); }
+fn enemy(world: *World)  { printf("Enemy\n");  }
+fn item(world: *World)   { printf("Item\n");   }
 

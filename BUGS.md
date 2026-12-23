@@ -13,3 +13,15 @@ Unlikely to happen, but if a project does not add extern abort(), but uses an en
 const math = import "@stdlib"
 const math = import "./math.ib"
 
+
+# Array Decay during vardecl
+This does not work in C
+```ib
+let ints: *i64 = [1, 2, 3];
+```
+
+This works in C
+```ib
+let systems = [ player, enemy, item, null ];
+let systems: *System = systems;
+```

@@ -30,102 +30,103 @@ pub fn declarations(context: *CodegenContext) {
 }
 
 pub fn codegen_field(context: *CodegenContext, type: *ty::TypeIdent, ident: str) {
-	_codegen(context, type, ident);
+	let postfix = sb::new(); 
+	_codegen(&context.sb, &postfix, type);
+	if ident != null {
+		sb::append(&context.sb, " ");
+		sb::append(&context.sb, ident);
+	}
+	sb::append_sb(&context.sb, &postfix);
+	sb::free(&postfix);
 }
 
 pub fn codegen(context: *CodegenContext, type: *ty::TypeIdent) {
-	_codegen(context, type, null);
+	codegen_field(context, type, null);
 }
 
 fn _codegen(
-	context: *CodegenContext, type: *ty::TypeIdent, ident: str,
+	sb: *sb::StringBuilder,
+	postfix: *sb::StringBuilder,
+	type: *ty::TypeIdent,
 ) {
 	match type.kind {
 		ty::TypeKind::Atomic =>
-			atomic(context, type.data.atomic),
+			atomic(sb, type.data.atomic);
 		ty::TypeKind::Compound =>
-			codegen_symbol(&context.sb, type.data.compound),
+			codegen_symbol(sb, type.data.compound);
 		ty::TypeKind::Pointer => {
 			if type.data.pointer != null {
-				_codegen(context, type.data.pointer, null);
+				_codegen(sb, postfix, type.data.pointer);
 			} else {
-				sb::append(&context.sb, "void");
+				sb::append(sb, "void");
 			}
-			sb::append(&context.sb, " *");
+			sb::append(sb, " *");
 		}
-		ty::TypeKind::Array =>
-			_codegen(context, type.data.array.parent, null),
-		ty::TypeKind::Function => {
-			func_flow_type(context, type.data.function.return_ty);
-			sb::append(&context.sb, " (*");
+		ty::TypeKind::Array => {
+			// NOTE: We push the [] into postfix, before codegenning
+			// This is to ensure that Array of FnPtrs work
+			// void (*systems[])(World*)
+			for let i = 0; i < type.data.array.dimension_length; i+=1 {
+				sb::append_char(postfix, '[');
+				sb::append_number(postfix, type.data.array.dimensions[i]);
+				sb::append_char(postfix, ']');
+			}
+			_codegen(sb, postfix, type.data.array.parent);
 		}
-	}
-	if ident != null {
-		sb::append_char(&context.sb, ' ');
-		sb::append(&context.sb, ident);
-	}
-	if type.kind == ty::TypeKind::Function {
-		sb::append(&context.sb, ")");
-		func(context, type.data.function);
-	}
-	if type.kind == ty::TypeKind::Array {
-		for let i = 0; i < type.data.array.dimension_length; i+=1 {
-			sb::append_char(&context.sb, '[');
-			sb::append_number(&context.sb, type.data.array.dimensions[i]);
-			sb::append_char(&context.sb, ']');
-		}
+		ty::TypeKind::Function =>
+			func(sb, postfix, type.data.function);
 	}
 }
 
 
-fn atomic(context: *CodegenContext, atomic: ty::AtomicType) {
+
+fn atomic(sb: *sb::StringBuilder, atomic: ty::AtomicType) {
 	match atomic {
-		ty::AtomicType::Bool => sb::append(&context.sb, "bool"),
+		ty::AtomicType::Bool => sb::append(sb, "bool"),
 
-		ty::AtomicType::U8  =>  sb::append(&context.sb, "char"),
-		ty::AtomicType::I8  =>  sb::append(&context.sb, "char"),
+		ty::AtomicType::U8  =>  sb::append(sb, "char"),
+		ty::AtomicType::I8  =>  sb::append(sb, "char"),
 
-		ty::AtomicType::U16  => sb::append(&context.sb, "u16"),
-		ty::AtomicType::U32  => sb::append(&context.sb, "u32"),
-		ty::AtomicType::U64  => sb::append(&context.sb, "u64"),
-		ty::AtomicType::U128 => sb::append(&context.sb, "u128"),
+		ty::AtomicType::U16  => sb::append(sb, "u16"),
+		ty::AtomicType::U32  => sb::append(sb, "u32"),
+		ty::AtomicType::U64  => sb::append(sb, "u64"),
+		ty::AtomicType::U128 => sb::append(sb, "u128"),
 
-		ty::AtomicType::I16  => sb::append(&context.sb, "i16"),
-		ty::AtomicType::I32  => sb::append(&context.sb, "int"),
-		ty::AtomicType::I64  => sb::append(&context.sb, "i64"),
-		ty::AtomicType::I128 => sb::append(&context.sb, "i128"),
+		ty::AtomicType::I16  => sb::append(sb, "i16"),
+		ty::AtomicType::I32  => sb::append(sb, "int"),
+		ty::AtomicType::I64  => sb::append(sb, "i64"),
+		ty::AtomicType::I128 => sb::append(sb, "i128"),
 
-		ty::AtomicType::F32  => sb::append(&context.sb, "f32"),
-		ty::AtomicType::F64 =>  sb::append(&context.sb, "f64"),
+		ty::AtomicType::F32  => sb::append(sb, "f32"),
+		ty::AtomicType::F64 =>  sb::append(sb, "f64"),
 	}
 }
 
-fn func(context: *CodegenContext, func: ty::FunctionType) {
-	sb::append_char(&context.sb, '(');
+fn func(sb: *sb::StringBuilder, postfix: *sb::StringBuilder, func: ty::FunctionType) {
+	match func.return_ty.kind {
+		ty::FlowTypeKind::Never |
+		ty::FlowTypeKind::Void  =>
+			sb::append(sb, "void");
+		ty::FlowTypeKind::Some =>
+			_codegen(sb, postfix, func.return_ty.type);
+	}
+	sb::append(sb, " (*");
+
+	// NOTE: For functions, we need to push everything into the postfix sb
+	// For this, we create an inner_postfix sb, to push the postfix-postfixes to
+	let inner_postfix = sb::new();
+	sb::append(postfix, ")(");
 	for let i = 0; i < func.args_length; i+=1 {
-		if i > 0 { sb::append(&context.sb, ", "); }
-		codegen(context, func.args[i]);
+		if i > 0 { sb::append(postfix, ", "); }
+		_codegen(postfix, &inner_postfix, func.args[i]);
+		sb::append_sb(postfix, &inner_postfix);
+		sb::reset(&inner_postfix);
 	}
+	sb::free(&inner_postfix);
+
 	if func.has_varargs {
-		sb::append(&context.sb, ", ...");
+		sb::append(postfix, ", ...");
 	}
-	sb::append_char(&context.sb, ')');
+	sb::append_char(postfix, ')');
 }
 
-fn func_flow_type(context: *CodegenContext, flow: ty::FlowType) {
-	match flow.kind {
-		ty::FlowTypeKind::Void => {
-			sb::append(&context.sb, "void");
-		}
-		ty::FlowTypeKind::Never => {
-			sb::append(&context.sb, "void");
-		}
-		ty::FlowTypeKind::Some => {
-			codegen_field(
-				context,
-				flow.type,
-				null,
-			);
-		}
-	}
-}

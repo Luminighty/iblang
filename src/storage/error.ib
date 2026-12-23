@@ -9,6 +9,7 @@ pub enum Level {
 	Error,
 	Warn,
 	Info,
+	Hint,
 }
 
 
@@ -65,6 +66,7 @@ pub fn push(errors: *Errors, header: str, level: Level): *Error {
 	Level::Error => { errors.had_errors = true; }
 	Level::Warn => { errors.had_warnings = true; }
 	Level::Info => { }
+	Level::Hint => { }
 	}
 	let err: *Error = vec::push(&errors.errors);
 	stdlib::memset(err, 0, sizeof(Error));
@@ -181,6 +183,7 @@ fn level_color(sb: *sb::StringBuilder, level: Level) {
 		Level::Error => sb::append(sb, color::RED),
 		Level::Warn => sb::append(sb, color::YELLOW),
 		Level::Info => sb::append(sb, color::BLUE),
+		Level::Hint => sb::append(sb, color::GREEN),
 	}
 }
 
