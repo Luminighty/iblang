@@ -20,12 +20,17 @@ pub fn run(): int {
 		stdlib::fflush(context.log);
 		let status = handler::handle(&context, &req);
 
-		if status == handler::Status::Exit { break; }
-
-		parse_file(&context);
-		context.parse_uri = null;
-		stdlib::fflush(context.log);
-
+		match status {
+			handler::Status::Ok        |
+			handler::Status::Unhandled |
+			handler::Status::Skipped   => {}
+			handler::Status::Exit      => break;
+			handler::Status::ParseFile => {
+				parse_file(&context);
+				context.parse_uri = null;
+				stdlib::fflush(context.log);
+			}
+		}
 		request::free(&req);
 		errors::free(&context.build_result.errors);
 		vec::free(&context.build_result.ast_modules);
@@ -48,7 +53,12 @@ fn parse_file(context: *context::Context) {
 	if file.length == 0 { return; }
 
 	let module = 0;
-	build::parse_file_content(module, file.uri, file.content, file.length, &context.build_result);
+	build::parse_file_content(
+		module,
+		file.uri,
+		file.content, file.length,
+		&context.build_result
+	);
 
 	diagnostics::publish(context, &context.build_result, &context.response);
 

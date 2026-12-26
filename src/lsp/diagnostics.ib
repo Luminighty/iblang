@@ -69,7 +69,7 @@ pub fn send_error(context: *context::Context, error: *errors::Error, res: *respo
 	response::raw(res, "\"");
 	response::raw(res, error.header);
 	response::raw(res, ": ");
-	response::raw(res, error.message);
+	response::raw_escaped(res, error.message);
 	response::raw(res, "\"");
 
 	response::end_object(res);

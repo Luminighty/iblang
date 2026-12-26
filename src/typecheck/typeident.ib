@@ -75,6 +75,9 @@ pub struct FunctionType {
 	return_ty: FlowType,
 	args_length: int,
 	args: **TypeIdent,
+	// NOTE: At the moment this expects
+	//       either all or none to be defined
+	keys: *str,
 	has_varargs: bool,
 }
 
@@ -284,6 +287,7 @@ fn typecheck_function(context: *TypecheckContext, module: int, type: *ast_ty::Ty
 		return_ty,
 		args_length,
 		args,
+		keys: null, // TODO: Add support for parsing keys
 		has_varargs,
 	};
 	let res = find_or_insert(&context.typeidents, &ty);
@@ -437,13 +441,20 @@ fn allocate_typeident(typeidents: *TypeIdents, type: *TypeIdent): *TypeIdent {
 			let dest = &new_type.data.function;
 			let len = src.args_length;
 			let args = src.args;
+			let keys = src.keys;
 			let size = sizeof(*TypeIdent) * len;
+			let keys_size = sizeof(*str) * len;
 
 			dest.return_ty = src.return_ty;
 			dest.has_varargs = src.has_varargs;
 			dest.args_length = len;
 			dest.args = arena::allocate(&typeidents.types_arena, size);
 			stdlib::memcpy(dest.args, args, size);
+			dest.keys = null;
+			if keys != null {
+				dest.keys = arena::allocate(&typeidents.types_arena, keys_size);
+				stdlib::memcpy(dest.keys, keys, keys_size);
+			}
 		}
 	}
 	return new_type;
@@ -509,9 +520,22 @@ fn typeident_eq(lhs: **TypeIdent, rhs: **TypeIdent): bool {
 			}
 		}
 		let len = lhs.args_length;
+		if lhs.keys == null && rhs.keys != null {
+			return false;
+		}
+		if lhs.keys != null && rhs.keys == null {
+			return false;
+		}
 		for let i = 0; i < len; i+=1 {
 			if lhs.args[i] != rhs.args[i] {
 				return false;
+			}
+		}
+		if lhs.keys != null && rhs.keys != null {
+			for let i = 0; i < len; i+=1 {
+				if lhs.keys[i] != rhs.keys[i] {
+					return false;
+				}
 			}
 		}
 		return true;
@@ -580,6 +604,7 @@ pub fn debug(
 	TypeKind::Array =>    {
 		sb::append(sb, "ARR(");
 		debug(sb, type.data.array.parent, depth);
+		sb::append(sb, "; ");
 		for let i = 0; i < type.data.array.dimension_length; i+=1 {
 			sb::append_char(sb, '[');
 			sb::append_number(sb, type.data.array.dimensions[i]);
@@ -592,6 +617,10 @@ pub fn debug(
 		sb::append(sb, "fn(");
 		for let i = 0; i < fn_type.args_length; i+=1 {
 			if i > 0 { sb::append(sb, ", "); }
+			if fn_type.keys != null {
+				sb::append(sb, fn_type.keys[i]);
+				sb::append(sb, ": ");
+			}
 			debug(sb, fn_type.args[i], depth);
 		}
 		if fn_type.has_varargs {
@@ -683,6 +712,10 @@ pub fn pretty_print(
 		sb::append(sb, "fn(");
 		for let i = 0; i < fn_type.args_length; i+=1 {
 			if i > 0 { sb::append(sb, ", "); }
+			if fn_type.keys != null {
+				sb::append(sb, fn_type.keys[i]);
+				sb::append(sb, ": ");
+			}
 			pretty_print(sb, fn_type.args[i]);
 		}
 		if fn_type.has_varargs {

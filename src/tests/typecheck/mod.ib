@@ -25,6 +25,7 @@ pub fn run_tests() {
 	test("test_function.ib");
 	test("test_enum.ib");
 	test("test_alias.ib");
+	test("test_call.ib");
 
 	test("test_struct.ib");
 	test("test_union.ib");

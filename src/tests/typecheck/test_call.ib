@@ -1,0 +1,46 @@
+fn main() {
+	test(1, 2, 3, 2.3, "Test1");
+	test(1, 2, 3, msg="Test2", f=2.5);
+	test(msg="Test2", f=2.5, a=1, b=2, c=3);
+}
+
+
+fn not_fn() {
+	let a = 12;
+	a(1, 2, 3);
+}
+
+fn missing() {
+	test(1, 2, 3, msg="Hello");
+	test(1, c=2, msg="Hello");
+	let t: fn(int, int, int, float, str): void = test;
+	t(1, 2, 3);
+}
+
+fn duplicate() {
+	test(1, 2, 3, 2.3, "Hello", a=3);
+	test(1, 2, 3, 2.3, "Hello", msg="bar", c=3, f=2.0);
+}
+
+fn not_matched() {
+	small(1, "Hello", f=2.2);
+	small(true, 1, 'c');
+}
+
+fn excess_args() {
+	small(1, 2.2, "hello", "foo", 2, 5);
+}
+
+fn lacking_keys() {
+	let t: fn(int, int, int, float, str): void = test;
+	t(1, 2, 3, 2.3, "Test1");
+	t(1, 2, 3, msg="Test2", f=2.5);
+}
+
+fn key_not_found() {
+	test(1, 2, 3, 2.3, msg="Test1", bar=2.5, baz='a');
+}
+
+
+fn test(a: int, b: int, c: int, f: float, msg: str) {}
+fn small(a: int, f: float, msg: str) {}

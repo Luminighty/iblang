@@ -62,17 +62,18 @@ pub fn insert(
 	return symbol;
 }
 
-
+// NOTE: Consumes imports
 pub fn insert_imports(
 	module: int,
-	imports: *vec::Vec, // Vec<ModuleImport>
+	imports: vec::Vec, // Vec<ModuleImport>
 ) {
 	let meta: *table::ModuleMeta = vec::get(&symbol_table.modules, module);
-	meta.import_index = symbol_table.imports.count;
-	meta.import_length = imports.count;
-	table::insert_imports(&symbol_table, imports);
+	table::insert_imports(meta, imports);
 }
 
+pub fn reset_module(module: int) {
+	table::reset_module(&symbol_table, module);
+}
 
 pub fn find_symbol(module_uid: int, name: str): UID {
 	return table::find_symbol(&symbol_table, module_uid, name);
@@ -84,7 +85,7 @@ pub fn get_module_meta(module: int): *table::ModuleMeta {
 }
 
 pub fn get_module_import(meta: *table::ModuleMeta, index: int): *table::ModuleImport {
-	return vec::get(&symbol_table.imports, meta.import_index + index);
+	return vec::get(&meta.imports, index);
 }
 
 

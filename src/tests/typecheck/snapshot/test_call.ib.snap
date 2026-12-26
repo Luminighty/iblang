@@ -1,0 +1,350 @@
+Type Error: CallNotFunction
+    ---> src/tests/typecheck/test_call.ib:10:2
+    |
+ 10 | 	a(1, 2, 3);
+    | 	^
+
+Type Error: Call Missing Arguments: f: f64
+    ---> src/tests/typecheck/test_call.ib:14:2
+    |
+ 14 | 	test(1, 2, 3, msg="Hello");
+    | 	^^^^
+
+Type Error: Call Missing Arguments: b: i64, f: f64
+    ---> src/tests/typecheck/test_call.ib:15:2
+    |
+ 15 | 	test(1, c=2, msg="Hello");
+    | 	^^^^
+
+Type Error: Call Missing Arguments: [3]: f64, [4]: *u8
+    ---> src/tests/typecheck/test_call.ib:17:2
+    |
+ 17 | 	t(1, 2, 3);
+    | 	^
+
+Type Error: CallArgFoundDuplicate
+    ---> src/tests/typecheck/test_call.ib:21:30
+    |
+ 21 | 	test(1, 2, 3, 2.3, "Hello", a=3);
+    | 	                            ^
+
+Type Error: CallArgFoundDuplicate
+    ---> src/tests/typecheck/test_call.ib:22:30
+    |
+ 22 | 	test(1, 2, 3, 2.3, "Hello", msg="bar", c=3, f=2.0);
+    | 	                            ^^^
+
+Type Error: CallArgFoundDuplicate
+    ---> src/tests/typecheck/test_call.ib:22:41
+    |
+ 22 | 	test(1, 2, 3, 2.3, "Hello", msg="bar", c=3, f=2.0);
+    | 	                                       ^
+
+Type Error: CallArgFoundDuplicate
+    ---> src/tests/typecheck/test_call.ib:22:46
+    |
+ 22 | 	test(1, 2, 3, 2.3, "Hello", msg="bar", c=3, f=2.0);
+    | 	                                            ^
+
+Type Error: Call param type mismatched. Expected `f64` but got `*u8`
+    ---> src/tests/typecheck/test_call.ib:26:11
+    |
+ 26 | 	small(1, "Hello", f=2.2);
+    | 	         ^^^^^^^
+
+Type Error: CallArgFoundDuplicate
+    ---> src/tests/typecheck/test_call.ib:26:20
+    |
+ 26 | 	small(1, "Hello", f=2.2);
+    | 	                  ^
+
+Type Error: Call param type mismatched. Expected `i64` but got `bool`
+    ---> src/tests/typecheck/test_call.ib:27:8
+    |
+ 27 | 	small(true, 1, 'c');
+    | 	      ^^^^
+
+Type Error: Call param type mismatched. Expected `*u8` but got `u8`
+    ---> src/tests/typecheck/test_call.ib:27:17
+    |
+ 27 | 	small(true, 1, 'c');
+    | 	               ^^^
+
+Type Error: CallExcessArg
+    ---> src/tests/typecheck/test_call.ib:31:25
+    |
+ 31 | 	small(1, 2.2, "hello", "foo", 2, 5);
+    | 	                       ^^^^^
+
+Type Error: CallKeyArgNoKeysDefined
+    ---> src/tests/typecheck/test_call.ib:37:13
+    |
+ 37 | 	t(1, 2, 3, msg="Test2", f=2.5);
+    | 	           ^^^
+
+Type Error: CallKeyArgNoKeysDefined
+    ---> src/tests/typecheck/test_call.ib:37:26
+    |
+ 37 | 	t(1, 2, 3, msg="Test2", f=2.5);
+    | 	                        ^
+
+Type Error: CallKeyArgNotFound
+    ---> src/tests/typecheck/test_call.ib:41:34
+    |
+ 41 | 	test(1, 2, 3, 2.3, msg="Test1", bar=2.5, baz='a');
+    | 	                                ^^^
+
+Type Error: CallKeyArgNotFound
+    ---> src/tests/typecheck/test_call.ib:41:43
+    |
+ 41 | 	test(1, 2, 3, 2.3, msg="Test1", bar=2.5, baz='a');
+    | 	                                         ^^^
+
+# MODULE: src/tests/typecheck/test_call.ib
+
+FN main
+  return: void
+  BLOCK
+    [CALL] CALLEE:
+        SYMBOL@9[name=test,module=0]
+      ARG[0]
+        I64(1)
+      ARG[1]
+        I64(2)
+      ARG[2]
+        I64(3)
+      ARG[3]
+        F64(2.299999)
+      ARG[4]
+        STR("Test1")
+    [CALL] CALLEE:
+        SYMBOL@9[name=test,module=0]
+      ARG[0]
+        I64(1)
+      ARG[1]
+        I64(2)
+      ARG[2]
+        I64(3)
+      ARG[3]
+        F64(2.500000)
+      ARG[4]
+        STR("Test2")
+    [CALL] CALLEE:
+        SYMBOL@9[name=test,module=0]
+      ARG[0]
+        I64(1)
+      ARG[1]
+        I64(2)
+      ARG[2]
+        I64(3)
+      ARG[3]
+        F64(2.500000)
+      ARG[4]
+        STR("Test2")
+
+FN not_fn
+  return: void
+  BLOCK
+    VAR_DECL LET a@1
+      TYPE: i64
+      I64(12)
+    ERROR
+
+FN missing
+  return: void
+  BLOCK
+    [CALL] CALLEE:
+        SYMBOL@9[name=test,module=0]
+      ARG[0]
+        I64(1)
+      ARG[1]
+        I64(2)
+      ARG[2]
+        I64(3)
+      ARG[3]
+        NONE
+      ARG[4]
+        STR("Hello")
+    [CALL] CALLEE:
+        SYMBOL@9[name=test,module=0]
+      ARG[0]
+        I64(1)
+      ARG[1]
+        NONE
+      ARG[2]
+        I64(2)
+      ARG[3]
+        NONE
+      ARG[4]
+        STR("Hello")
+    VAR_DECL LET t@1
+      TYPE: fn(i64, i64, i64, f64, PTR(u8)): void
+      CAST Method: Keep
+        SYMBOL@9[name=test,module=0]
+        CAST_INTO fn(i64, i64, i64, f64, PTR(u8)): void
+    [CALL] CALLEE:
+        VAR@1 [ident=t,ty=fn(i64, i64, i64, f64, PTR(u8)): void]
+      ARG[0]
+        I64(1)
+      ARG[1]
+        I64(2)
+      ARG[2]
+        I64(3)
+      ARG[3]
+        NONE
+      ARG[4]
+        NONE
+
+FN duplicate
+  return: void
+  BLOCK
+    [CALL] CALLEE:
+        SYMBOL@9[name=test,module=0]
+      ARG[0]
+        I64(1)
+      ARG[1]
+        I64(2)
+      ARG[2]
+        I64(3)
+      ARG[3]
+        F64(2.299999)
+      ARG[4]
+        STR("Hello")
+      ARG[5]
+        NONE
+    [CALL] CALLEE:
+        SYMBOL@9[name=test,module=0]
+      ARG[0]
+        I64(1)
+      ARG[1]
+        I64(2)
+      ARG[2]
+        I64(3)
+      ARG[3]
+        F64(2.299999)
+      ARG[4]
+        STR("Hello")
+      ARG[5]
+        NONE
+      ARG[6]
+        NONE
+      ARG[7]
+        NONE
+
+FN not_matched
+  return: void
+  BLOCK
+    [CALL] CALLEE:
+        SYMBOL@10[name=small,module=0]
+      ARG[0]
+        I64(1)
+      ARG[1]
+        CAST Method: Keep
+          STR("Hello")
+          CAST_INTO f64
+      ARG[2]
+        NONE
+    [CALL] CALLEE:
+        SYMBOL@10[name=small,module=0]
+      ARG[0]
+        CAST Method: Keep
+          TRUE
+          CAST_INTO i64
+      ARG[1]
+        CAST Method: IntToFloat
+          I64(1)
+          CAST_INTO f64
+      ARG[2]
+        CAST Method: Keep
+          U8(99)
+          CAST_INTO PTR(u8)
+
+FN excess_args
+  return: void
+  BLOCK
+    [CALL] CALLEE:
+        SYMBOL@10[name=small,module=0]
+      ARG[0]
+        I64(1)
+      ARG[1]
+        F64(2.200000)
+      ARG[2]
+        STR("hello")
+      ARG[3]
+        NONE
+      ARG[4]
+        NONE
+      ARG[5]
+        NONE
+
+FN lacking_keys
+  return: void
+  BLOCK
+    VAR_DECL LET t@1
+      TYPE: fn(i64, i64, i64, f64, PTR(u8)): void
+      CAST Method: Keep
+        SYMBOL@9[name=test,module=0]
+        CAST_INTO fn(i64, i64, i64, f64, PTR(u8)): void
+    [CALL] CALLEE:
+        VAR@1 [ident=t,ty=fn(i64, i64, i64, f64, PTR(u8)): void]
+      ARG[0]
+        I64(1)
+      ARG[1]
+        I64(2)
+      ARG[2]
+        I64(3)
+      ARG[3]
+        F64(2.299999)
+      ARG[4]
+        STR("Test1")
+    [CALL] CALLEE:
+        VAR@1 [ident=t,ty=fn(i64, i64, i64, f64, PTR(u8)): void]
+      ARG[0]
+        I64(1)
+      ARG[1]
+        I64(2)
+      ARG[2]
+        I64(3)
+      ARG[3]
+        NONE
+      ARG[4]
+        NONE
+
+FN key_not_found
+  return: void
+  BLOCK
+    [CALL] CALLEE:
+        SYMBOL@9[name=test,module=0]
+      ARG[0]
+        I64(1)
+      ARG[1]
+        I64(2)
+      ARG[2]
+        I64(3)
+      ARG[3]
+        F64(2.299999)
+      ARG[4]
+        STR("Test1")
+      ARG[5]
+        NONE
+      ARG[6]
+        NONE
+
+FN test
+    a : i64
+    b : i64
+    c : i64
+    f : f64
+    msg : PTR(u8)
+  return: void
+  BLOCK
+
+FN small
+    a : i64
+    f : f64
+    msg : PTR(u8)
+  return: void
+  BLOCK
+
+
+

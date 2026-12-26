@@ -4,7 +4,7 @@ FN common
   return: void
   BLOCK
     VAR_DECL LET arr@1
-      TYPE: ARR(i64[6])
+      TYPE: ARR(i64; [6])
       ARRAY
         I64(1)
         I64(2)
@@ -15,12 +15,12 @@ FN common
     VAR_DECL LET x@2
       TYPE: i64
       INDEX
-          VAR@1 [ident=arr,ty=ARR(i64[6])]
+          VAR@1 [ident=arr,ty=ARR(i64; [6])]
         [IDX]
           I64(1)
     ASSIGN
       INDEX
-          VAR@1 [ident=arr,ty=ARR(i64[6])]
+          VAR@1 [ident=arr,ty=ARR(i64; [6])]
         [IDX]
           I64(1)
       I64(10)
@@ -45,7 +45,7 @@ FN arr_decay
   return: void
   BLOCK
     VAR_DECL LET arr@1
-      TYPE: ARR(i64[6])
+      TYPE: ARR(i64; [6])
       ARRAY
         I64(1)
         I64(2)
@@ -57,7 +57,7 @@ FN arr_decay
         SYMBOL@2[name=set,module=0]
       ARG[0]
         CAST Method: ArrayDecay
-          VAR@1 [ident=arr,ty=ARR(i64[6])]
+          VAR@1 [ident=arr,ty=ARR(i64; [6])]
           CAST_INTO PTR(i64)
       ARG[1]
         I64(3)
@@ -73,7 +73,7 @@ FN multi_dimensional
   return: void
   BLOCK
     VAR_DECL LET arr@1
-      TYPE: ARR(i64[3][2])
+      TYPE: ARR(i64; [3][2])
       ARRAY
         ARRAY
           I64(1)
@@ -87,7 +87,7 @@ FN multi_dimensional
     ASSIGN
       INDEX
           INDEX
-              VAR@1 [ident=arr,ty=ARR(i64[3][2])]
+              VAR@1 [ident=arr,ty=ARR(i64; [3][2])]
             [IDX]
               I64(0)
         [IDX]
@@ -96,7 +96,7 @@ FN multi_dimensional
     ASSIGN
       INDEX
           INDEX
-              VAR@1 [ident=arr,ty=ARR(i64[3][2])]
+              VAR@1 [ident=arr,ty=ARR(i64; [3][2])]
             [IDX]
               I64(1)
         [IDX]
@@ -107,7 +107,7 @@ FN multi_dimensional
       ARG[0]
         INDEX
             INDEX
-                VAR@1 [ident=arr,ty=ARR(i64[3][2])]
+                VAR@1 [ident=arr,ty=ARR(i64; [3][2])]
               [IDX]
                 I64(2)
           [IDX]
@@ -117,7 +117,7 @@ FN typeidents
   return: void
   BLOCK
     VAR_DECL LET arr@1
-      TYPE: ARR(i64[6])
+      TYPE: ARR(i64; [6])
       ARRAY
         I64(1)
         I64(2)
@@ -126,10 +126,10 @@ FN typeidents
         I64(5)
         I64(6)
     VAR_DECL LET msg@2
-      TYPE: ARR(u8[6])
+      TYPE: ARR(u8; [6])
       STR("Hello")
     VAR_DECL LET arr@3
-      TYPE: ARR(i64[3][2])
+      TYPE: ARR(i64; [3][2])
       ARRAY
         ARRAY
           I64(1)

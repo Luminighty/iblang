@@ -566,13 +566,12 @@ pub fn to_hexa(c: char): int {
 	return 0;
 }
 
-
-
 pub fn print_status(l: *Lexer) {
 	stdlib::printf(
-		"%s:%d:%d = %d (%d : %d)",
+		"%s:%ld:%ld = %ld (%ld : %ld)",
 		l.file, l.line, l.column,
 		curr(l), l.current, l.length,
 	);
 	stdlib::printf("\n");
 }
+

@@ -322,7 +322,7 @@ pub fn typecheck_condition(
 
 	let cond_data = node::get(context.nodes, cond);
 	if cond_data.ty != context.parent.typeidents.boolean {
-		ty::print(context.nodes, cond_data.ty);
+		// ty::print(context.nodes, cond_data.ty);
 		err::error(context.parent, err_kind, cond_data.span);
 	}
 	return cond;

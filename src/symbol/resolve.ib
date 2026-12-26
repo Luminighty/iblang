@@ -142,7 +142,7 @@ fn path_find_next_node(
 	meta: *table::ModuleMeta,
 	alias: str,
 ): FindNextNodeResult {
-	for let i = 0; i < meta.import_length; i+=1 {
+	for let i = 0; i < meta.imports.count; i+=1 {
 		let imprt = get_module_import(meta, i);
 		if imprt.alias != alias { continue; }
 		return FindNextNodeResult {
@@ -178,7 +178,7 @@ pub fn identifier(module_uid: int, ident: str): IdentResult {
 	let private_symbol = NONE;
 	let private_count = 0;
 	let public_count = 0;
-	for let i = 0; i < meta.import_length; i+=1 {
+	for let i = 0; i < meta.imports.count; i+=1 {
 		let imprt = get_module_import(meta, i);
 		if imprt.alias != null { continue; }
 
@@ -218,7 +218,7 @@ fn ident_ok(symbol: UID): IdentResult {
 fn collect_identifiers(module_uid: int, ident: str, count: int, was_public: bool): vec::Vec {
 	let symbols = vec::new(sizeof(symbol::Symbol), count);
 	let meta = get_module_meta(module_uid);
-	for let i = 0; i < meta.import_length; i+=1 {
+	for let i = 0; i < meta.imports.count; i+=1 {
 		let imprt = get_module_import(meta, i);
 		if imprt.alias != null { continue; }
 

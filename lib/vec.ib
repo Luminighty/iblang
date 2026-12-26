@@ -40,8 +40,10 @@ pub fn index(vec: *Vec, i: u64): u64 {
 
 
 pub fn free(vec: *Vec): u64 {
+	if vec.items != null {
+		stdlib::free(vec.items);
+	}
 	let size = vec.capacity * vec.item_size;
-	stdlib::free(vec.items);
 	vec.items = null;
 	vec.capacity = 0;
 	vec.count = 0;

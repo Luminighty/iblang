@@ -170,7 +170,9 @@ fn cast_method(
 	}
 
 	if from.kind == ty::TypeKind::Array && into.kind == ty::TypeKind::Pointer {
-		if from.data.array.parent == into.data.pointer {
+		// TODO: Should I try to cast this implicitly always or just keep the original is_explicit flag
+		let inner = cast_method(from.data.array.parent, into.data.pointer, is_explicit, res_ok);
+		if *res_ok && inner == CastMethod::Keep {
 			return CastMethod::ArrayDecay;
 		}
 		*res_ok = false;

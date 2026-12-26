@@ -10,6 +10,7 @@ const global = import "../typecheck/global.ib"
 
 
 pub enum SymbolStage {
+	Cleared,
 	Declared,
 	SymbolResolved,
 	TypecheckInProgress,
@@ -90,6 +91,7 @@ pub fn debug(symbol: *Symbol) {
 
 	stdlib::printf("\tstage: ");
 	match symbol.stage {
+		SymbolStage::Cleared => stdlib::printf("Cleared"),
 		SymbolStage::Declared => stdlib::printf("Declared"),
 		SymbolStage::SymbolResolved => stdlib::printf("SymbolResolved"),
 		SymbolStage::TypecheckInProgress => stdlib::printf("TypecheckInProgress"),

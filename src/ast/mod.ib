@@ -118,16 +118,16 @@ pub fn free_module(module: *Module, print_usage: bool) {
 	let extern_fns_usage = vec::free(&module.extern_fns);
 	let extern_globals_usage = vec::free(&module.extern_globals);
 	if print_usage {
-		stdlib::printf("Functions Usage: %d\n", functions_usage);
-		stdlib::printf("Args Usage: %d\n", args_usage);
-		stdlib::printf("Globals Usage: %d\n", globals_usage);
-		stdlib::printf("Imports Usage: %d\n", imports_usage);
-		stdlib::printf("Structs Usage: %d\n", structs_usage);
-		stdlib::printf("Enums Usage: %d\n", enums_usage);
-		stdlib::printf("Unions Usage: %d\n", unions_usage);
-		stdlib::printf("ObjectData Usage: %d\n", object_data_usage);
-		stdlib::printf("ExternFunctions Usage: %d\n", extern_fns_usage);
-		stdlib::printf("ExternGlobals Usage: %d\n", extern_globals_usage);
+		stdlib::printf("Functions Usage      : %ld\n", functions_usage);
+		stdlib::printf("Args Usage           : %ld\n", args_usage);
+		stdlib::printf("Globals Usage        : %ld\n", globals_usage);
+		stdlib::printf("Imports Usage        : %ld\n", imports_usage);
+		stdlib::printf("Structs Usage        : %ld\n", structs_usage);
+		stdlib::printf("Enums Usage          : %ld\n", enums_usage);
+		stdlib::printf("Unions Usage         : %ld\n", unions_usage);
+		stdlib::printf("ObjectData Usage     : %ld\n", object_data_usage);
+		stdlib::printf("ExternFunctions Usage: %ld\n", extern_fns_usage);
+		stdlib::printf("ExternGlobals Usage  : %ld\n", extern_globals_usage);
 	}
 	node::free(&module.nodes);
 	ty::free(&module.type_idents);

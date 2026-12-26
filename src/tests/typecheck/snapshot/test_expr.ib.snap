@@ -73,7 +73,7 @@ FN test_symbols
   return: void
   BLOCK
     VAR_DECL LET func@1
-      TYPE: fn(i64, i64): i64
+      TYPE: fn(a: i64, b: i64): i64
       SYMBOL@1[name=foo,module=0]
     VAR_DECL LET func@2
       TYPE: fn(): void

@@ -176,42 +176,49 @@ FN run
         [FIELD] tick
       I64(1)
     VAR_DECL LET systems@2
-      TYPE: ARR(fn(PTR(SYMBOL@17[name=World,module=0])): void[4])
+      TYPE: ARR(fn(world: PTR(SYMBOL@17[name=World,module=0])): void; [4])
       ARRAY
         SYMBOL@12[name=player,module=0]
         SYMBOL@13[name=enemy,module=0]
         SYMBOL@14[name=item,module=0]
         CAST Method: Keep
           NULL
-          CAST_INTO fn(PTR(SYMBOL@17[name=World,module=0])): void
-    VAR_DECL LET system@3
+          CAST_INTO fn(world: PTR(SYMBOL@17[name=World,module=0])): void
+    VAR_DECL LET systems@3
+      TYPE: PTR(fn(PTR(SYMBOL@17[name=World,module=0])): void)
+      CAST Method: ArrayDecay
+        VAR@2 [ident=systems,ty=ARR(fn(world: PTR(SYMBOL@17[name=World,module=0])): void; [4])]
+        CAST_INTO PTR(fn(PTR(SYMBOL@17[name=World,module=0])): void)
+    VAR_DECL LET system@4
       TYPE: fn(PTR(SYMBOL@17[name=World,module=0])): void
-      SYMBOL@12[name=player,module=0]
+      CAST Method: Keep
+        SYMBOL@12[name=player,module=0]
+        CAST_INTO fn(PTR(SYMBOL@17[name=World,module=0])): void
     FOR
       INIT
-        VAR_DECL LET i@4
+        VAR_DECL LET i@5
           TYPE: i64
           I64(0)
       COND
         NE
           INDEX
-              VAR@2 [ident=systems,ty=ARR(fn(PTR(SYMBOL@17[name=World,module=0])): void[4])]
+              VAR@3 [ident=systems,ty=PTR(fn(PTR(SYMBOL@17[name=World,module=0])): void)]
             [IDX]
-              VAR@4 [ident=i,ty=i64]
+              VAR@5 [ident=i,ty=i64]
           CAST Method: Keep
             NULL
             CAST_INTO fn(PTR(SYMBOL@17[name=World,module=0])): void
       ACC
         ASSIGN_ADD
-          VAR@4 [ident=i,ty=i64]
+          VAR@5 [ident=i,ty=i64]
           I64(1)
       BODY
         BLOCK
           [CALL] CALLEE:
               INDEX
-                  VAR@2 [ident=systems,ty=ARR(fn(PTR(SYMBOL@17[name=World,module=0])): void[4])]
+                  VAR@3 [ident=systems,ty=PTR(fn(PTR(SYMBOL@17[name=World,module=0])): void)]
                 [IDX]
-                  VAR@4 [ident=i,ty=i64]
+                  VAR@5 [ident=i,ty=i64]
             ARG[0]
               VAR@1 [ident=world,ty=PTR(SYMBOL@17[name=World,module=0])]
 

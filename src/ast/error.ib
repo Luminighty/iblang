@@ -26,6 +26,7 @@ pub enum ErrorKind {
 	SizeOfMissingParenL,
 	SizeOfMissingParenR,
 	ArrayNotAllowedInCondition,
+	CallPosArgAfterKeyArgNotAllowed,
 
 	// Top Level Errors
 	DuplicatePubForDeclaration,
@@ -109,7 +110,7 @@ pub fn append_message(sb: *sb::StringBuilder, error: ErrorKind) {
 	ErrorKind::SizeOfMissingParenL => sb::append(sb, "SizeOfMissingParenL"),
 	ErrorKind::SizeOfMissingParenR => sb::append(sb, "SizeOfMissingParenR"),
 	ErrorKind::ArrayNotAllowedInCondition => sb::append(sb, "ArrayNotAllowedInCondition"),
-
+	ErrorKind::CallPosArgAfterKeyArgNotAllowed => sb::append(sb, "CallPositionalArgAfterKeyArgNotAllowed"),
 
 	// Top Level Errors
 	ErrorKind::DuplicatePubForDeclaration => sb::append(sb, "DuplicatePubForDeclaration"),
@@ -171,6 +172,8 @@ pub fn token_offset(err: ErrorKind): int {
 			=> return 0;
 
 		ErrorKind::PrototypeArgsAfterVarargsNotAllowed
+			=> return 0;
+		ErrorKind::CallPosArgAfterKeyArgNotAllowed
 			=> return 0;
 
 		ErrorKind::ImportCannotBePublic |

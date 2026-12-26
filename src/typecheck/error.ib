@@ -11,6 +11,7 @@ import "./mod.ib"
 const node = import "./node.ib"
 const ty = import "./typeident.ib"
 const enums = import "./enums.ib"
+const expr = import "./expr.ib"
 
 pub enum ErrorKind {
 	UnknownError,
@@ -19,8 +20,10 @@ pub enum ErrorKind {
 	// Exprs
 	VariableNotFound,
 	CallNotFunction,
-	CallArgCountIncorrect,
-	CallArgTypeNotMatched,
+	CallExcessArg,
+	CallKeyArgNoKeysDefined,
+	CallKeyArgNotFound,
+	CallArgFoundDuplicate,
 	AssignTypeMismatch,
 	BinaryTypeMismatch,
 	BinaryAtomicExpected,
@@ -116,6 +119,37 @@ pub fn error(context: *TypecheckContext, kind: ErrorKind, span: int): int {
 	return node::ERROR;
 }
 
+pub fn call_missing_args(context: *TypecheckContext, fn_type: *ty::FunctionType, arg_state: *expr::CallArgState, span: int) {
+	let sb = &context.err_builder;
+	sb::append(sb, "Call Missing Arguments: ");
+	let wrote_first = false;
+	for let i = 0; i < fn_type.args_length; i+=1 {
+		if arg_state[i].used { continue; }
+		if wrote_first { sb::append(sb, ", "); }
+		wrote_first = true;
+		if fn_type.keys == null {
+			sb::append_char(sb, '[');
+			sb::append_number(sb, i);
+			sb::append_char(sb, ']');
+		} else {
+			sb::append(sb, fn_type.keys[i]);
+		}
+		sb::append(sb, ": ");
+		ty::pretty_print(sb, fn_type.args[i]);
+	}
+	_error(context, span);
+}
+
+pub fn call_argtype_mismatch(context: *TypecheckContext, expected: *ty::TypeIdent, got: *ty::TypeIdent, span: int) {
+	let sb = &context.err_builder;
+	sb::append(sb, "Call param type mismatched. Expected `");
+	ty::pretty_print(sb, expected);
+	sb::append(sb, "` but got `");
+	ty::pretty_print(sb, got);
+	sb::append_char(sb, '`');
+	_error(context, span);
+}
+
 pub fn undefined_enum_variant(context: *TypecheckContext, enum_def: *enums::EnumDef, field: str, span: int): int {
 	let sb = &context.err_builder;
 	sb::append(sb, "Unknown variant `");
@@ -147,8 +181,8 @@ pub fn shared_type_mismatch(context: *TypecheckContext, shared: *ty::TypeIdent, 
 	ty::pretty_print(sb, rhs);
 	sb::append_char(sb, '`');
 	_error(context, span);
-
 }
+
 
 pub fn object_missing_field(context: *TypecheckContext, field: str, span: int) {
 	let sb = &context.err_builder;
@@ -213,8 +247,10 @@ fn append_message(sb: *sb::StringBuilder, error: ErrorKind) {
 	ErrorKind::ContinueOutsideLoop => sb::append(sb, "ContinueOutsideLoop"),
 
 	ErrorKind::CallNotFunction => sb::append(sb, "CallNotFunction"),
-	ErrorKind::CallArgCountIncorrect => sb::append(sb, "CallArgCountIncorrect"),
-	ErrorKind::CallArgTypeNotMatched => sb::append(sb, "CallArgTypeNotMatched"),
+	ErrorKind::CallExcessArg => sb::append(sb, "CallExcessArg"),
+	ErrorKind::CallKeyArgNoKeysDefined => sb::append(sb, "CallKeyArgNoKeysDefined"),
+	ErrorKind::CallKeyArgNotFound => sb::append(sb, "CallKeyArgNotFound"),
+	ErrorKind::CallArgFoundDuplicate => sb::append(sb, "CallArgFoundDuplicate"),
 
 	ErrorKind::AssignTypeMismatch => sb::append(sb, "AssignTypeMismatch"),
 	ErrorKind::BinaryTypeMismatch => sb::append(sb, "BinaryTypeMismatch"),

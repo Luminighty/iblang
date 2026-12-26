@@ -58,7 +58,7 @@ FN mismatch
   return: void
   BLOCK
     VAR_DECL LET arr@1
-      TYPE: ARR(i64[2])
+      TYPE: ARR(i64; [2])
       CAST Method: Keep
         ARRAY
           I64(1)
@@ -67,12 +67,12 @@ FN mismatch
           I64(4)
           I64(5)
           I64(6)
-        CAST_INTO ARR(i64[2])
+        CAST_INTO ARR(i64; [2])
     VAR_DECL LET s@2
-      TYPE: ARR(u8[3])
+      TYPE: ARR(u8; [3])
       CAST Method: Keep
         STR("Hello World")
-        CAST_INTO ARR(u8[3])
+        CAST_INTO ARR(u8; [3])
 
 FN length
   return: void
@@ -81,31 +81,31 @@ FN length
       TYPE: i64
       I64(21)
     VAR_DECL LET floaty@2
-      TYPE: ARR(i64[32])
+      TYPE: ARR(i64; [32])
       CAST Method: Keep
         ARRAY
           I64(1)
-        CAST_INTO ARR(i64[32])
+        CAST_INTO ARR(i64; [32])
     VAR_DECL LET valued@3
-      TYPE: ARR(i64[1])
+      TYPE: ARR(i64; [1])
       ARRAY
         I64(1)
     VAR_DECL LET arr@4
-      TYPE: ARR(i64[3])
+      TYPE: ARR(i64; [3])
       ARRAY
         I64(1)
         I64(2)
         I64(3)
     INDEX
-        VAR@4 [ident=arr,ty=ARR(i64[3])]
+        VAR@4 [ident=arr,ty=ARR(i64; [3])]
       [IDX]
         F64(32.020000)
     INDEX
-        VAR@4 [ident=arr,ty=ARR(i64[3])]
+        VAR@4 [ident=arr,ty=ARR(i64; [3])]
       [IDX]
         STR("test")
     INDEX
-        VAR@4 [ident=arr,ty=ARR(i64[3])]
+        VAR@4 [ident=arr,ty=ARR(i64; [3])]
       [IDX]
         VAR@1 [ident=value,ty=i64]
 

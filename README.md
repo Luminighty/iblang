@@ -23,8 +23,7 @@ Self Hosted version status:
     `[2][3]Foo`
     `[2]*int`
 - [X] Symbol Reexporting
-- [ ] Comptime Generics/Parapoly
-- [ ] TypeDef
+- [X] TypeDef
         ```ib
         const Units = vec::Vec<Unit>
         const System = fn(game: *Game): void
@@ -35,10 +34,33 @@ Self Hosted version status:
 - [ ] Optional Args + Kvargs
         ```ib
         fn foo(abc: int, bar: int = 123, baz: Vec2 = { x: 2, y: 5 });
-
         foo(abc=52, bar=123, baz=Vec2{ x: 2, y: 5 });
         ```
+- [ ] Comptime Generics/Parapoly (See below)
 
+#### Generics
+
+consider JAI's approach, where the first (or all?) occurences are marked with a $ token
+```ib
+fn push(vec: *Vec($T), item: T): *T {}
+fn new($T): *Vec(T) {}A
+fn array($size: int, value: int): [$size]int {}
+
+// used as
+let v = vec::new(int);
+vec::push(v, 10);
+let arr: [10]int = array(10, 20);
+```
+
+```ib
+fn new(const T: typeident): Vec(T) {}
+fn push(const T: typeident, vec: *Vec(T), item: T): *T {}
+
+// I prefer
+let vec = vec::new(int);
+// Over
+let vec = vec::new(int)();
+```
 
 ### Ideas
 

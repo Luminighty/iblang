@@ -241,6 +241,12 @@ pub fn typecheck_prototype(
 	temp_fn.has_varargs = has_varargs;
 	temp_fn.return_ty = return_type;
 
+	for let i = 0; i < proto.arg_count; i+=1 {
+		let arg: *Arg = vec::get(&module.args, arg_index + i);
+		let ident: *str = workstack::push(&context.workstack, sizeof(*str));
+		*ident = arg.ident;
+	}
+	temp_fn.keys = workstack::pop_n(&context.workstack, sizeof(*ty::TypeIdent), arg_count);
 	// NOTE: Args have to be loaded here
 	temp_fn.args = workstack::pop_n(&context.workstack, sizeof(*ty::TypeIdent), arg_count);
 	let ty = ty::find_or_insert(&context.typeidents, &temp_ty);

@@ -199,8 +199,7 @@ fn insert_module_imports(
 			is_public: ast_import.declaration.is_public,
 		};
 	}
-	symbol::insert_imports(module.uid, &module_imports);
-	vec::free(&module_imports);
+	symbol::insert_imports(module.uid, module_imports);
 
 }
 

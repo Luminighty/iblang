@@ -16,10 +16,8 @@ pub struct ModuleImport {
 pub struct ModuleMeta {
 	uid: int,
 	name: str,
-	// NOTE: Index and length into the SymbolTable.symbols
-	import_index: int,
-	import_length: int,
 	symbols: vec::Vec, // Vec<Symbol>
+	imports: vec::Vec,   // Vec<ModuleImport>
 }
 
 
@@ -100,28 +98,6 @@ pub fn get_symbol(table: *SymbolTable, uid: mod::UID): *symbol::Symbol {
 }
 
 
-pub fn insert_module(table: *SymbolTable, module: str): int {
-	let value: *ModuleMeta = vec::push(&table.modules);
-	value.symbols = vec::new(sizeof(symbol::Symbol), 64);
-	value.name = module;
-	value.import_index = table.imports.count;
-	value.import_length = 0;
-	let uid = table.next_module_uid;
-	value.uid = uid;
-	table.next_module_uid = table.next_module_uid + 1;
-	return uid;
-}
-
-
-pub fn insert_imports(table: *SymbolTable, imports: *vec::Vec) {
-	let stored: *ModuleImport = vec::push_many(&table.imports, imports.count);
-	for let i = 0; i < imports.count; i+=1 {
-		let imprt: *ModuleImport = vec::get(imports, i);
-		stored[i] = *imprt;
-	}
-}
-
-
 pub fn find_symbol(table: *SymbolTable, module_id: int, ident: str): mod::UID {
 	let module: *ModuleMeta = vec::get(&table.modules, module_id);
 	stdlib::assert(module.uid == module_id, "find::symbol module uid got corrupted");
@@ -136,6 +112,34 @@ pub fn find_symbol(table: *SymbolTable, module_id: int, ident: str): mod::UID {
 		};
 	}
 	return mod::NONE;
+}
+
+
+pub fn insert_module(table: *SymbolTable, module: str): int {
+	let value: *ModuleMeta = vec::push(&table.modules);
+	value.symbols = vec::new(sizeof(symbol::Symbol), 64);
+	value.name = module;
+	let uid = table.next_module_uid;
+	value.uid = uid;
+	table.next_module_uid = table.next_module_uid + 1;
+	return uid;
+}
+
+
+pub fn reset_module(table: *SymbolTable, module: int) {
+	let mod: *ModuleMeta = vec::get(&table.modules, module);
+	for let i = 0; i < mod.symbols.count; i+=1 {
+		let symbol: *symbol::Symbol = vec::get(&mod.symbols, i);
+		symbol.stage = symbol::SymbolStage::Cleared;
+	}
+	// TODO: Think about whenever I need to clear this up
+	// vec::free(&mod.imports)
+}
+
+
+pub fn insert_imports(meta: *ModuleMeta, imports: vec::Vec) {
+	vec::free(&meta.imports);
+	meta.imports = imports;
 }
 
 
@@ -164,4 +168,3 @@ pub fn debug_heads(table: *SymbolTable) {
 		}
 	}
 }
-

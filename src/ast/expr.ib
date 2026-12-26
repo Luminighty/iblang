@@ -28,11 +28,13 @@ pub struct Array {
 }
 
 
+pub struct CallArg { key: str, key_span: int, value: int }
 pub struct Call {
 	callee: int,
 	arg_count: int,
-	args: *int,
+	args: *CallArg,
 }
+
 
 
 // NOTE: Are we sure we need to use str for type?
@@ -201,6 +203,7 @@ fn parse_call(ast: *Ast, callee: int): int {
 
 	step(ast); // (
 	let arg_count = 0;
+	let had_keyval = false;
 	loop { match curr(ast) {
 		token::TokenKind::EOF =>
 			return error(ast, err::ErrorKind::UnterminatedParen);
@@ -209,11 +212,30 @@ fn parse_call(ast: *Ast, callee: int): int {
 			break;
 		}
 		_ => {
+			let key: str = null;
+			let key_span = 0;
+			let is_keyval_arg =
+				curr(ast) == token::TokenKind::Ident &&
+				peek(ast, 1) == token::TokenKind::Equal;
+			if is_keyval_arg {
+				let token = curr_token(ast);
+				key_span = curr_span(ast);
+				key = token.data.ident;
+				step(ast); // consume op
+				step(ast); // =
+				had_keyval = true;
+			} else if had_keyval {
+				return error(ast, err::ErrorKind::CallPosArgAfterKeyArgNotAllowed);
+			}
 			let arg = parse(ast);
 			if arg == ERROR { return ERROR; }
+			let call_arg: *CallArg = workstack::push(
+				&ast.workstack, sizeof(CallArg)
+			);
+			call_arg.key = key;
+			call_arg.key_span = key_span;
+			call_arg.value = arg;
 			arg_count += 1;
-			work_push(ast, arg);
-
 			if curr(ast) == token::TokenKind::Comma {
 				step(ast);
 			} else if consume(ast, token::TokenKind::ParenR) {
@@ -228,10 +250,16 @@ fn parse_call(ast: *Ast, callee: int): int {
 	let call_data: *Call = node_data(ast, node);
 	call_data.callee = callee;
 
-	call_data.args = node::allocate_extra(&ast.module.nodes, sizeof(int) * arg_count);
+	call_data.args = node::allocate_extra(&ast.module.nodes, sizeof(CallArg) * arg_count);
 	call_data.arg_count = arg_count;
+	// call_data.args = workstack::pop_n(
+	// 	&ast.workstack, sizeof(CallArg), arg_count
+	// );
 	for let i = arg_count - 1; i >= 0; i-=1 {
-		call_data.args[i] = work_pop(ast);
+		let arg: *CallArg = workstack::pop(
+			&ast.workstack, sizeof(CallArg)
+		);
+		call_data.args[i] = *arg;
 	}
 
 	node_set_span(ast, node, span_end(ast, span_start));
@@ -460,10 +488,17 @@ pub fn debug_call(sb: *sb::StringBuilder, nodes: *node::Nodes, call: *Call, dept
 	node::debug(sb, nodes, call.callee, depth + 1);
 	for let i = 0; i < call.arg_count; i+=1 {
 		sb::repeat(sb, "  ", depth + 1);
-		sb::append(sb, "ARG[");
-		sb::append_number(sb, i);
-		sb::append(sb, "]\n");
-		node::debug(sb, nodes, call.args[i], depth + 1);
+		let key = call.args[i].key;
+		if key != null {
+			sb::append(sb, "KVARG[");
+			sb::append(sb, key);
+			sb::append(sb, "]\n");
+		} else {
+			sb::append(sb, "ARG[");
+			sb::append_number(sb, i);
+			sb::append(sb, "]\n");
+		}
+		node::debug(sb, nodes, call.args[i].value, depth + 1);
 	}
 }
 

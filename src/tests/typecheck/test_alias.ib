@@ -50,7 +50,8 @@ fn item(world: *World)   { printf("Item\n");   }
 
 fn run(world: *World) {
 	world.tick += 1;
-	let systems: *System = [ player, enemy, item, null ];
+	let systems = [ player, enemy, item, null ];
+	let systems: *System = systems;
 	let system: System = player;
 	for let i = 0; systems[i] != null; i+=1 {
 		systems[i](world);

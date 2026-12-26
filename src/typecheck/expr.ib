@@ -2,6 +2,7 @@ const stdlib = import "@stdlib"
 const utils = import "../utils/mod.ib"
 const sb = import "../utils/stringbuilder.ib"
 const vec = import "../utils/vec.ib"
+const workstack = import "../utils/workstack.ib"
 
 const symbol = import "../symbol/mod.ib"
 import "./mod.ib"
@@ -38,7 +39,10 @@ pub struct EnumValue {
 	value: int, // This is an actual int!
 }
 
-
+pub struct CallArgState {
+	used: bool,
+	key: str,
+}
 pub fn typecheck_call(
 	context: *FunctionContext,
 	data: ast_expr::Call,
@@ -58,50 +62,43 @@ pub fn typecheck_call(
 			callee_data.span
 		));
 	}
-	let fn_type = callee_data.ty.data.function;
+	let fn_type = &callee_data.ty.data.function;
 
+	let arg_count = data.arg_count;
+	if arg_count < fn_type.args_length { arg_count = fn_type.args_length; }
 	let call = Call {
 		callee,
-		arg_count: data.arg_count,
-		args: node::allocate_extra(context.nodes, sizeof(int) * data.arg_count),
+		arg_count,
+		args: node::allocate_extra(context.nodes, sizeof(int) * arg_count),
 	};
-	if data.arg_count < fn_type.args_length {
-		err::error(
-			context.parent,
-			err::ErrorKind::CallArgCountIncorrect,
-			callee_data.span
-		);
-	}
-	if data.arg_count > fn_type.args_length && !fn_type.has_varargs {
-		err::error(
-			context.parent,
-			err::ErrorKind::CallArgCountIncorrect,
-			callee_data.span
-		);
-	}
+
+	let arg_state_size = sizeof(CallArgState) * fn_type.args_length;
+	let arg_state: *CallArgState = workstack::push(&context.workstack, arg_state_size);
+	stdlib::memset(arg_state, 0, arg_state_size);
+	// let sb = sb::new();
+	// ty::debug(&sb, callee_data.ty, 0);
+	// stdlib::printf("%s\n", sb::merge(&sb));
+	// sb::free(&sb);
+	let had_errors = false;
+	let had_excess_arg = false;
 	for let i = 0; i < data.arg_count; i+=1 {
-		let arg_res = node::typecheck(context, data.args[i]);
-		let arg = arg_res.node;
-		call.args[i] = arg;
-		if arg == node::ERROR { continue; }
-		let arg_data = node::get(context.nodes, arg);
-		if i < fn_type.args_length {
-			let cast_res = true;
-			call.args[i] = cast::implicit(context, call.args[i], fn_type.args[i], &cast_res);
-			if !cast_res {
-				err::error(
-					context.parent,
-					err::ErrorKind::CallArgTypeNotMatched,
-					arg_data.span
-				);
-			}
-			continue;
-		} else if fn_type.has_varargs {
-			call.args[i] = cast::default_promotion(context, call.args[i]);
-		}
-		// NOTE: If I did not have varargs, then the extra nodes won't be casted,
-		//       and instead get caught by the CallArgCountIncorrect error
+		let success = typecheck_call_arg(
+			context, fn_type,
+			&call, arg_state,
+			data.args[i], i,
+			&had_excess_arg,
+		);
+		had_errors = had_errors || !success;
 	}
+	let has_missing_args = false;
+	for let i = 0; i < fn_type.args_length; i+=1 {
+		has_missing_args = has_missing_args || !arg_state[i].used;
+	}
+	if !had_errors && has_missing_args {
+		err::call_missing_args(context.parent, fn_type, arg_state, callee_data.span);
+	}
+
+	workstack::pop(&context.workstack, arg_state_size);
 
 	return node::result(
 		node::push(
@@ -112,6 +109,89 @@ pub fn typecheck_call(
 		node::flow_from_typeident(fn_type.return_ty)
 	);
 }
+
+pub fn typecheck_call_arg(
+	context: *FunctionContext,
+	fn_type: *ty::FunctionType,
+	call: *Call,
+	arg_state: *CallArgState,
+	ast_arg: ast_expr::CallArg,
+	arg_idx: int,
+	had_excess_arg: *bool,
+): bool {
+	let arg_res = node::typecheck(context, ast_arg.value);
+	let arg = arg_res.node;
+	if arg == node::ERROR { return false; }
+	let arg_data = node::get(context.nodes, arg);
+	if ast_arg.key != null {
+		arg_idx = find_arg_by_key(context, fn_type, ast_arg.key, ast_arg.key_span);
+		if arg_idx == -1 { return false; }
+	}
+	if arg_idx < fn_type.args_length {
+		if arg_state[arg_idx].used {
+			let span = arg_data.span;
+			if ast_arg.key != null { span = ast_arg.key_span; }
+			err::error(
+				context.parent,
+				err::ErrorKind::CallArgFoundDuplicate,
+				span
+			);
+			return false;
+		}
+		arg_state[arg_idx].used = true;
+		let cast_res = true;
+		// stdlib::printf("ARG_IDX: %ld %ld\n", arg_idx, fn_type.args_length);
+		call.args[arg_idx] = cast::implicit(context, arg, fn_type.args[arg_idx], &cast_res);
+		if !cast_res {
+			err::call_argtype_mismatch(
+				context.parent,
+				fn_type.args[arg_idx],
+				arg_data.ty,
+				arg_data.span
+			);
+		}
+		return true;
+	}
+
+	if fn_type.has_varargs {
+		call.args[arg_idx] = cast::default_promotion(context, arg);
+	} else if !*had_excess_arg {
+		// NOTE: Only report the first excess arg
+		err::error(
+			context.parent,
+			err::ErrorKind::CallExcessArg,
+			arg_data.span
+		);
+		*had_excess_arg = true;
+		return false;
+	}
+	// NOTE: If I did not have varargs, then the extra nodes won't be casted,
+	//       and instead get caught by the CallArgCountIncorrect error
+	return true;
+}
+
+fn find_arg_by_key(context: *FunctionContext, fn_type: *ty::FunctionType, key: str, span: int): int {
+	if fn_type.keys == null {
+		err::error(
+			context.parent,
+			err::ErrorKind::CallKeyArgNoKeysDefined,
+			span,
+		);
+		return -1;
+	}
+	for let i = 0; i < fn_type.args_length; i+=1 {
+		if key == fn_type.keys[i] {
+			return i;
+		}
+	}
+	err::error(
+		context.parent,
+		err::ErrorKind::CallKeyArgNotFound,
+		span,
+	);
+	return -1;
+}
+
 
 pub fn typecheck_ident(
 	context: *FunctionContext,

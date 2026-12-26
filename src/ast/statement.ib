@@ -87,7 +87,7 @@ pub fn parse(ast: *Ast): int {
 		_ => {
 			let expr = expr::parse(ast);
 			if skip_expr_semicolon { return expr; }
-			if !consume(ast, token::TokenKind::SemiColon) {
+			if !consume(ast, token::TokenKind::SemiColon) && expr != ERROR {
 				return error(ast, err::ErrorKind::SemicolonExpected);
 			}
 			return expr;
